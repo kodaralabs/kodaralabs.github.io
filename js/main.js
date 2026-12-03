@@ -261,6 +261,15 @@ $$(".magnetic").forEach((btn) => {
 /* ---------- Demo de invitación ---------- */
 (function invitation() {
   const phone = $("#phone");
+  // La fuente cursiva se descarga solo cuando la invitación está por verse
+  if ("FontFace" in window) {
+    new IntersectionObserver(([e], o) => {
+      if (!e.isIntersecting) return;
+      o.disconnect();
+      new FontFace("Great Vibes", 'url("assets/fonts/great-vibes-latin.woff2") format("woff2")', { display: "swap" })
+        .load().then((f) => document.fonts.add(f)).catch(() => { /* se queda la cursiva del sistema */ });
+    }, { rootMargin: "600px" }).observe(phone);
+  }
   const nextDate = (month, day) => {
     const now = new Date();
     let d = new Date(now.getFullYear(), month, day, 18, 0, 0);

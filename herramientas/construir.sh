@@ -28,9 +28,10 @@ CSS="$css" perl -0777 -i -pe '
 {
   echo "/* Generado por herramientas/construir.sh a partir de js/main.js y js/pro.js (chatbot.js se carga aparte, después). No editar aquí. */"
   for f in js/main.js js/pro.js; do
-    echo ";/* ---- $f ---- */"
-    cat "$f"
-    echo
+    echo ";"
+    # Compactado seguro: quita comentarios de línea completa, bloques /* */ que
+    # empiezan al inicio de línea, la sangría y las líneas vacías.
+    perl -0777 -pe 's{^[ \t]*/\*.*?\*/[ \t]*\n}{}gms' "$f" | perl -ne 'next if m{^\s*//}; s/^[ \t]+//; print unless /^\s*$/'
   done
 } > js/app.js
 
