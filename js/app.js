@@ -541,7 +541,7 @@ movePill();
 views.forEach((b) => roViews.observe(b, { box: "border-box" }));
 }
 views.forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
-if (innerWidth < 600) setView("mobile");
+if (matchMedia("(max-width: 599px)").matches) setView("mobile");
 new IntersectionObserver(([e], obs) => {
 if (!e.isIntersecting) return;
 started = true; load(); obs.disconnect();
@@ -580,6 +580,9 @@ scrollV = Math.max(-80, Math.min(80, scrollV + d * 0.5));
 const items = rows.map((row) => {
 const track = row.firstElementChild;
 const originals = [...track.children];
+const frag = document.createDocumentFragment();
+for (let i = 0; i < 2; i++) originals.forEach((n) => { const c = n.cloneNode(true); c.setAttribute("aria-hidden", "true"); frag.appendChild(c); });
+track.appendChild(frag);
 const m = { row, track, pos: 0, period: 0, fling: 0, skew: 0, cur: 0, hover: false, drag: null, visible: true,
 dir: +row.dataset.dir || -1, speed: (+row.dataset.speed || 40) * slow, boost: row.hasAttribute("data-scroll-boost") };
 const gap = +row.dataset.gap || 0;

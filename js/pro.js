@@ -270,7 +270,8 @@ $$(".js-mail-card").forEach((card) => {
     views.forEach((b) => roViews.observe(b, { box: "border-box" }));
   }
   views.forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
-  if (innerWidth < 600) setView("mobile");
+  // matchMedia no obliga al navegador a recalcular el diseño (innerWidth sí)
+  if (matchMedia("(max-width: 599px)").matches) setView("mobile");
 
   // Cargar las demos solo cuando la sección esté cerca (ahorra datos)
   new IntersectionObserver(([e], obs) => {
@@ -319,6 +320,11 @@ $$(".js-mail-card").forEach((card) => {
   const items = rows.map((row) => {
     const track = row.firstElementChild;
     const originals = [...track.children];
+    // Dos copias desde el inicio (sin medir nada): cubren casi cualquier pantalla y
+    // evitan agregar elementos mientras la página se dibuja
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 2; i++) originals.forEach((n) => { const c = n.cloneNode(true); c.setAttribute("aria-hidden", "true"); frag.appendChild(c); });
+    track.appendChild(frag);
     const m = { row, track, pos: 0, period: 0, fling: 0, skew: 0, cur: 0, hover: false, drag: null, visible: true,
       dir: +row.dataset.dir || -1, speed: (+row.dataset.speed || 40) * slow, boost: row.hasAttribute("data-scroll-boost") };
     // Medidas tomadas de los datos de ResizeObserver (sin leer el diseño).
