@@ -2049,6 +2049,231 @@
   const END_NEG = { tagline: 'Lleva tu negocio a internet', cta: [C.violet, C.blue, C.cyan], glow1: C.violet, glow2: C.cyan, ring: C.green, nameGrad: [C.cyan, C.green], seed: 93 };
 
   /* =====================================================================
+   * 13b. SPOT 4 · negocio-en-linea — anuncio estrella para TikTok / Reels
+   *      Cortes al ritmo de 120 BPM (un golpe cada 0.5 s)
+   * ===================================================================== */
+  const BEAT = 0.5;
+  const GL_NL = [
+    { c: C.violet, x: 0.2, y: 0.18, r: 1000, a: 0.3, sp: 0.35, amp: 0.09, ph: 0.5 },
+    { c: C.cyan, x: 0.85, y: 0.7, r: 900, a: 0.22, sp: 0.29, amp: 0.08, ph: 2.4 },
+    { c: C.magenta, x: 0.5, y: 0.98, r: 700, a: 0.14, sp: 0.44, amp: 0.1, ph: 4.4 },
+  ];
+  const FIELD_NL = makeField(77, 46, {});
+  function bgNL(ctx, L, t) {
+    ctx.fillStyle = C.bg; ctx.fillRect(0, 0, L.W, L.H);
+    drawGlows(ctx, L, t, GL_NL);
+    floorGrid(ctx, L, t * 1.6, C.violet, 0.5);
+    drawField(ctx, L, t, FIELD_NL, [C.violet, C.cyan, C.magenta], 0.9);
+    const k = Math.pow(1 - ((t / BEAT) % 1), 4); // pulso de luz en cada golpe
+    if (t > 2.4 && k > 0.01) addGlow(ctx, L.cx, L.cy, L.H * 0.55, C.violet, 0.1 * k);
+  }
+  /** Sacudida determinista que decae (para los golpes fuertes). */
+  function shakeAt(lt, t0, amp, dur) {
+    const d = lt - t0;
+    if (d < 0 || d > dur) return [0, 0];
+    const k = amp * Math.pow(1 - d / dur, 2);
+    return [Math.sin(d * 97) * k, Math.cos(d * 83) * k];
+  }
+  /** Texto con separación RGB tipo glitch (g: 0..1 intensidad). */
+  function glitchText(ctx, str, x, y, o, g) {
+    if (g > 0.01) {
+      const pa = ctx.globalAlpha, off = 12 * g;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = pa * 0.8 * g;
+      kText(ctx, str, x - off, y, Object.assign({}, o, { color: C.cyan, grad: null, hlGrad: null, hl: C.cyan }));
+      kText(ctx, str, x + off, y + off * 0.3, Object.assign({}, o, { color: C.magenta, grad: null, hlGrad: null, hl: C.magenta }));
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = pa;
+    }
+    return kText(ctx, str, x, y, o);
+  }
+
+  // 1 · Gancho: detener el scroll
+  function nlHook(ctx, L, lt) {
+    const v = L.v, cx = L.cx;
+    const s1 = shakeAt(lt, 0.45, v ? 28 : 20, 0.5), s2 = shakeAt(lt, 1.2, v ? 18 : 13, 0.4);
+    const z = lt < 0.42 ? 1 : 1 + 0.09 * Math.exp(-(lt - 0.42) * 7);
+    ctx.save();
+    ctx.translate(s1[0] + s2[0], s1[1] + s2[1]);
+    ctx.translate(cx, L.cy); ctx.scale(z, z); ctx.translate(-cx, -L.cy);
+    chip(ctx, cx, v ? 470 : 250, 'ATENCIÓN, DUEÑO DE NEGOCIO', { size: v ? 26 : 20, p: ez(lt, 0.05, 0.4, E.outExpo), dot: C.red });
+    const g = clamp(Math.max(0, 1 - Math.abs(lt - 0.55) / 0.25) + Math.max(0, 1 - Math.abs(lt - 1.25) / 0.14) * 0.8 + (lt > 1.95 && lt < 2.05 ? 1 : 0));
+    glitchText(ctx, v ? '¿Tu negocio\nsigue\n*INVISIBLE\nen internet?' : '¿Tu negocio sigue\n*INVISIBLE\nen internet?', cx, v ? 900 : 520, {
+      size: v ? 138 : 104, mode: 'slam', t: lt - 0.1, st: 0.07, d: 0.45, ease: E.outQuart, hlGrad: [C.magenta, C.red], out: 2.15, od: 0.35, lh: 1.04,
+    }, g);
+    ctx.restore();
+    kText(ctx, 'Si no te encuentran, no te compran.', cx, v ? 1380 : 800, {
+      size: v ? 42 : 32, weight: 500, font: F_BODY, color: C.muted, mode: 'fade', t: lt - 1.0, st: 0.04, out: 2.1, od: 0.3,
+    });
+  }
+
+  // 2 · Problema: te buscan y encuentran a otros
+  const RESULTS = [['Sabores del Centro', '4.8', C.amber], ['La Parrilla Norte', '4.7', C.red], ['Cocina Doña Lupe', '4.6', C.green]];
+  function stars(ctx, x, y, s, n, col) {
+    for (let i = 0; i < n; i++) {
+      ctx.save(); ctx.translate(x + i * s * 2.3, y); ctx.beginPath();
+      for (let k = 0; k < 10; k++) { const r = k % 2 ? s * 0.45 : s, an = -Math.PI / 2 + (k * Math.PI) / 5; ctx.lineTo(Math.cos(an) * r, Math.sin(an) * r); }
+      ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.restore();
+    }
+  }
+  function nlSearch(ctx, L, lt) {
+    const v = L.v, cx = L.cx, pa = ctx.globalAlpha;
+    kText(ctx, 'Tus clientes te buscan…', cx, v ? 420 : 110, { size: v ? 76 : 56, t: lt - 0.05, st: 0.07, out: 1.75, od: 0.3 });
+    kText(ctx, '…y encuentran a\n*tu *competencia.', cx, v ? 420 : 110, { size: v ? 76 : 56, t: lt - 2.05, st: 0.06, hlGrad: [C.red, C.magenta], lh: 1.05 });
+    ctx.save();
+    ctx.translate(cx, v ? 1010 : 590);
+    const s = v ? 1 : 0.6; ctx.scale(s, s);
+    const a = ez(lt, 0.1, 0.6, E.outExpo);
+    ctx.translate(0, (1 - a) * 120);
+    ctx.globalAlpha = pa * clamp(a * 1.5);
+    // barra de búsqueda
+    const bw = 900, bh = 124, by = -440;
+    card(ctx, -bw / 2, by, bw, bh, bh / 2, { fill: '#FFFFFF', stroke: 'rgba(255,255,255,0.7)' });
+    ctx.strokeStyle = '#5B6385'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    circle(ctx, -bw / 2 + 66, by + bh / 2 - 6, 20); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-bw / 2 + 80, by + bh / 2 + 8); ctx.lineTo(-bw / 2 + 94, by + bh / 2 + 22); ctx.stroke();
+    const q = 'restaurante cerca de mí', n = Math.floor(clamp((lt - 0.3) / 0.85) * q.length), shown = q.slice(0, n);
+    const fq = font(500, 42, F_BODY);
+    text(ctx, shown, -bw / 2 + 124, by + bh / 2, { size: 42, weight: 500, color: '#1A1F3A', align: 'left' });
+    if (lt < 1.5 && Math.floor(lt * 4) % 2 === 0) { ctx.fillStyle = C.violet; ctx.fillRect(-bw / 2 + 128 + measure(ctx, shown, fq, 0), by + 34, 4, 56); }
+    // resultados de la competencia
+    for (let i = 0; i < 3; i++) {
+      const rp = ez(lt, 1.2 + i * 0.16, 1.6 + i * 0.16, E.outBack);
+      if (rp <= 0) continue;
+      const y = by + 170 + i * 190, R = RESULTS[i];
+      ctx.save(); ctx.translate(0, (1 - rp) * 80); ctx.globalAlpha = pa * clamp(rp * 1.5);
+      card(ctx, -bw / 2, y, bw, 160, 28, { fill: C.ink });
+      rr(ctx, -bw / 2 + 28, y + 28, 104, 104, 22); ctx.fillStyle = dgrad(ctx, -bw / 2 + 28, y + 28, -bw / 2 + 132, y + 132, [R[2], C.bg2]); ctx.fill();
+      icon(ctx, 'bag', -bw / 2 + 80, y + 82, 46, '#FFFFFF', 2.6);
+      text(ctx, R[0], -bw / 2 + 160, y + 56, { size: 36, weight: 700, font: F_HEAD, align: 'left' });
+      stars(ctx, -bw / 2 + 172, y + 108, 12, 5, C.amber);
+      text(ctx, R[1] + ' · Abierto ahora', -bw / 2 + 318, y + 108, { size: 26, weight: 500, color: C.green, align: 'left' });
+      rr(ctx, bw / 2 - 170, y + 52, 136, 56, 28); ctx.fillStyle = 'rgba(52,211,153,0.15)'; ctx.fill();
+      text(ctx, 'Pedir', bw / 2 - 102, y + 80, { size: 26, weight: 700, color: C.green });
+      ctx.restore();
+    }
+    // tu negocio: no aparece
+    const gp = ez(lt, 2.15, 2.55, E.outBack);
+    if (gp > 0) {
+      const y = by + 170 + 3 * 190, sh = shakeAt(lt, 2.5, 16, 0.45);
+      ctx.save(); ctx.translate(sh[0], (1 - gp) * 60); ctx.globalAlpha = pa * clamp(gp * 1.5);
+      ctx.setLineDash([14, 12]); rr(ctx, -bw / 2, y, bw, 160, 28); ctx.strokeStyle = 'rgba(251,113,133,0.7)'; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(251,113,133,0.06)'; ctx.fill();
+      text(ctx, 'Tu negocio', -bw / 2 + 60, y + 80, { size: 40, weight: 700, font: F_HEAD, align: 'left', color: 'rgba(245,247,255,0.35)' });
+      rr(ctx, bw / 2 - 330, y + 48, 290, 64, 32); ctx.fillStyle = C.red; ctx.fill();
+      text(ctx, '✕  No aparece', bw / 2 - 185, y + 80, { size: 28, weight: 700, color: '#FFFFFF' });
+      ctx.restore();
+    }
+    ctx.restore();
+    ctx.globalAlpha = pa;
+  }
+
+  // 3 · Giro: aparece KODARA
+  function nlTurn(ctx, L, lt) {
+    const v = L.v, cx = L.cx, ly = v ? 760 : 300, ls = v ? 300 : 200;
+    const a = ez(lt, 0.05, 0.6, E.outBackBig);
+    addGlow(ctx, cx, ly, ls * 2.6, C.violet, 0.5 * a);
+    for (let k = 0; k < 3; k++) {
+      const rp = prog(lt, 0.1 + k * 0.18, 1.0 + k * 0.18);
+      if (rp > 0 && rp < 1) ring(ctx, cx, ly, ls * (0.55 + E.outCubic(rp) * 1.6), (1 - rp) * 0.6, k === 1 ? C.cyan : C.violet, 2 + 5 * (1 - rp));
+    }
+    ctx.save(); ctx.translate(cx, ly); ctx.rotate(lerp(-0.5, 0, ez(lt, 0.05, 0.7, E.outExpo)));
+    drawLogo(ctx, 0, 0, ls * a, ez(lt, 0.15, 0.75, E.inOutCubic));
+    ctx.restore();
+    burst(ctx, cx, ly, lt - 0.15, 71, { n: 22, r: ls * 1.8, cols: [C.violet, C.cyan, '#FFFFFF'], star: true, size: v ? 16 : 12, life: 1.2 });
+    kText(ctx, 'Con KODARA Labs,', cx, v ? 1110 : 560, { size: v ? 72 : 54, weight: 600, t: lt - 0.35, st: 0.07 });
+    kText(ctx, '*eso *cambia.', cx, v ? 1240 : 670, { size: v ? 128 : 100, mode: 'slam', t: lt - 0.7, st: 0.12, d: 0.4, hlGrad: [C.violet, C.blue, C.cyan] });
+    const fl = 1 - ez(lt, 0, 0.35, E.outQuad);
+    if (fl > 0) { const pa = ctx.globalAlpha; ctx.globalAlpha = pa * fl * 0.9; ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, L.W, L.H); ctx.globalAlpha = pa; }
+  }
+
+  // 4 · Montaje rápido: lo que construimos
+  function artReel(ctx, lt) {
+    const a = ez(lt, 0, 0.5, E.outExpo), pa = ctx.globalAlpha;
+    ctx.save(); const k = lerp(0.85, 1, a); ctx.scale(k, k); ctx.globalAlpha = pa * clamp(a * 1.5);
+    addGlow(ctx, 0, 0, 560, C.magenta, 0.3);
+    phone(ctx, 0, 0, 300, 610, '#0B0F2A', function (c, sx, sy, sw, sh) {
+      const base = c.globalAlpha;
+      c.fillStyle = dgrad(c, sx, sy, sx + sw, sy + sh, [C.violet, '#2A1F6B', C.magenta]); c.fillRect(sx, sy, sw, sh);
+      const words = ['TU', 'MARCA', 'AQUÍ'], i = Math.floor(lt * 2.4) % 3, ph = (lt * 2.4) % 1, sc = 1 + 0.3 * Math.pow(1 - ph, 3);
+      c.save(); c.translate(sx + sw / 2, sy + sh * 0.4); c.scale(sc, sc);
+      text(c, words[i], 0, 0, { size: 66, weight: 700, font: F_HEAD, color: '#FFFFFF' });
+      c.restore();
+      for (let j = 0; j < 7; j++) {
+        const hh = 14 + 46 * Math.abs(Math.sin(lt * 6 + j * 1.3));
+        rr(c, sx + sw / 2 - 84 + j * 24, sy + sh * 0.6 - hh / 2, 14, hh, 7); c.fillStyle = 'rgba(255,255,255,0.85)'; c.fill();
+      }
+      rr(c, sx + 22, sy + sh - 44, sw - 44, 6, 3); c.fillStyle = 'rgba(255,255,255,0.25)'; c.fill();
+      rr(c, sx + 22, sy + sh - 44, (sw - 44) * ((lt * 0.45) % 1), 6, 3); c.fillStyle = '#FFFFFF'; c.fill();
+      for (let j = 0; j < 5; j++) {
+        const p = (lt * 0.8 + j * 0.23) % 1;
+        c.globalAlpha = base * (1 - p);
+        heartPath(c, sx + sw - 44 + Math.sin(p * 6 + j) * 10, sy + sh - 100 - p * 260, 13);
+        c.fillStyle = j % 2 ? C.magenta : '#FF6B8A'; c.fill();
+      }
+      c.globalAlpha = base;
+    });
+    chip(ctx, -250, -210, 'Reels', { size: 26, p: ez(lt, 0.35, 0.7, E.outBack), dot: C.magenta });
+    chip(ctx, 250, 170, 'TikTok', { size: 26, p: ez(lt, 0.5, 0.85, E.outBack), dot: C.cyan });
+    ctx.restore(); ctx.globalAlpha = pa;
+  }
+  function mont(idx, kicker, title, art, dot, sc, dy) {
+    return function (ctx, L, lt) {
+      const v = L.v;
+      chip(ctx, L.cx, v ? 330 : 80, kicker, { size: v ? 24 : 19, p: ez(lt, 0.02, 0.35, E.outExpo), dot: dot });
+      kText(ctx, title, L.cx, v ? 392 : 112, {
+        size: v ? 98 : 64, valign: 'top', mode: 'slam', t: lt - 0.05, st: 0.06, d: 0.38, ease: E.outQuart, hlGrad: [dot, C.cyan], maxW: 980, lh: 1.04,
+      });
+      ctx.save();
+      const z = 1 + 0.05 * lt;
+      ctx.translate(L.cx, (v ? 1110 : 640) + (dy || 0) + (1 - ez(lt, 0, 0.5, E.outExpo)) * 160);
+      const s = (v ? 1.05 : 0.6) * (sc || 1) * z; ctx.scale(s, s);
+      art(ctx, lt * 1.35 + 0.2);
+      ctx.restore();
+      dots(ctx, L.cx, v ? 1540 : 1030, 5, idx, ez(lt, 0.05, 0.35, E.outExpo), [C.violet, C.cyan]);
+    };
+  }
+
+  // 5 · Beneficios: uno por golpe
+  const BEN = [
+    ['moon', 'Vende *24/7', 'incluso mientras duermes', C.violet],
+    ['users', 'Más *clientes', 'que te encuentran en Google y redes', C.cyan],
+    ['chat', 'Pedidos por *WhatsApp', 'directo a tu celular, al instante', C.green],
+    ['trend', 'Controla *todo', 'ventas, citas e inventario desde tu celular', C.amber],
+    ['check', 'Imagen *profesional', 'que genera confianza', C.magenta],
+  ];
+  const BEN_D = 1.5;
+  function nlBenefits(ctx, L, lt) {
+    const v = L.v, cx = L.cx, pa = ctx.globalAlpha;
+    chip(ctx, cx, v ? 330 : 80, 'LO QUE GANA TU NEGOCIO', { size: v ? 24 : 19, p: ez(lt, 0.05, 0.4, E.outExpo), dot: C.green });
+    const i = Math.min(BEN.length - 1, Math.floor(lt / BEN_D)), bt = lt - i * BEN_D, b = BEN[i], last = i === BEN.length - 1;
+    dots(ctx, cx, v ? 1540 : 1030, BEN.length, i, ez(bt, 0, 0.3, E.outExpo), [C.green, C.cyan]);
+    ctx.globalAlpha = pa * 0.06 * ez(bt, 0, 0.3) * (last ? 1 : 1 - ez(bt, BEN_D - 0.25, BEN_D));
+    text(ctx, '0' + (i + 1), cx, v ? 880 : 470, { size: v ? 640 : 420, weight: 700, font: F_HEAD, color: '#FFFFFF' });
+    ctx.globalAlpha = pa;
+    const ip = ez(bt, 0, 0.35, E.outBackBig), out = last ? 0 : ez(bt, BEN_D - 0.22, BEN_D, E.inCubic);
+    const iy = v ? 660 : 255, R = v ? 118 : 80;
+    if (ip > 0) {
+      ctx.save(); ctx.translate(cx, iy - out * 120); const k = ip * (1 - out * 0.3); ctx.scale(k, k); ctx.globalAlpha = pa * (1 - out);
+      addGlow(ctx, 0, 0, R * 3, b[3], 0.55);
+      circle(ctx, 0, 0, R); ctx.fillStyle = dgrad(ctx, -R, -R, R, R, [b[3], C.bg2]); ctx.fill();
+      ring(ctx, 0, 0, R, 0.7, b[3], 4);
+      icon(ctx, b[0], 0, 0, R * 0.95, '#FFFFFF', 2.4);
+      ctx.restore(); ctx.globalAlpha = pa;
+      const rp = prog(bt, 0.05, 0.7);
+      if (rp > 0 && rp < 1) ring(ctx, cx, iy, R * (1 + E.outCubic(rp) * 1.2), (1 - rp) * 0.6, b[3], 3);
+    }
+    burst(ctx, cx, iy, bt - 0.1, 200 + i, { n: 14, r: R * 2.2, cols: [b[3], '#FFFFFF', C.cyan], star: true, size: v ? 12 : 9, life: 0.9 });
+    kText(ctx, b[1], cx, v ? 960 : 500, {
+      size: v ? 128 : 92, mode: 'slam', t: bt - 0.08, st: 0.08, d: 0.38, ease: E.outQuart, hlGrad: [b[3], C.cyan], out: last ? undefined : BEN_D - 0.3, od: 0.25, maxW: 1000, lh: 1.02,
+    });
+    kText(ctx, b[2], cx, v ? 1150 : 650, {
+      size: v ? 46 : 34, weight: 500, font: F_BODY, color: C.muted, mode: 'fade', t: bt - 0.3, st: 0.04, out: last ? undefined : BEN_D - 0.3, od: 0.2, maxW: 940,
+    });
+  }
+  const END_NL = { tagline: 'Lleva tu negocio al siguiente nivel', cta: [C.green, '#1EBE5A'], glow1: C.violet, glow2: C.cyan, ring: C.green, nameGrad: [C.violet, C.cyan], seed: 94 };
+
+  /* =====================================================================
    * 14. Definición de spots
    * ===================================================================== */
   function defineSpot(def) {
@@ -2117,6 +2342,27 @@
         { d: 3.4, fn: negVentas, tr: { type: 'push', d: 0.7 } },
         { d: 2.6, fn: negBenefits, tr: { type: 'iris', d: 0.75, o: L => [L.cx, L.v ? 900 : 430], col: C.green } },
         { d: 3.2, fn: (ctx, L, lt) => endCard(ctx, L, lt, END_NEG), tr: { type: 'wipe', d: 0.7, cols: [C.violet, C.bg2], angle: -0.45 } },
+      ],
+    }),
+    'negocio-en-linea': defineSpot({
+      id: 'negocio-en-linea',
+      title: '¿Tu negocio sigue invisible en internet?',
+      short: 'Anuncio estrella · 30 s',
+      desc: 'El anuncio principal para TikTok e Instagram: el problema, todo lo que creamos y los beneficios de vender en línea.',
+      poster: 1.6,
+      base: C.bg, bg: bgNL,
+      scenes: [
+        { d: 2.6, fn: nlHook },
+        { d: 3.5, fn: nlSearch, tr: { type: 'zoom', d: 0.5, o: L => [L.cx, L.v ? 900 : 520] } },
+        { d: 2.0, fn: nlTurn, tr: { type: 'push', d: 0.4 } },
+        { d: 1.8, fn: mont(0, 'PÁGINAS WEB', 'Una web\nque *vende', artDevices, C.cyan, 0.95, 20), tr: { type: 'wipe', d: 0.5, cols: [C.cyan, C.violet], angle: -0.3 } },
+        { d: 1.8, fn: mont(1, 'TIENDA Y PEDIDOS', 'Pedidos en\n*tiempo *real', artPOS, C.green, 0.95, 30), tr: { type: 'push', d: 0.45 } },
+        { d: 1.8, fn: mont(2, 'SISTEMAS WEB', 'Tu negocio\n*bajo *control', artDash, C.violet, 1.0, 10), tr: { type: 'wipe', d: 0.5, cols: [C.violet, C.bg2], angle: Math.PI + 0.3 } },
+        { d: 1.8, fn: mont(3, 'INVITACIONES', 'Eventos que\n*enamoran', artEnv, C.magenta, 1.0, 10), tr: { type: 'wipe', d: 0.5, cols: [C.magenta, '#2A1F6B'], angle: -0.35 } },
+        { d: 1.8, fn: mont(4, 'VIDEOS ANIMADOS', 'Tu marca en\n*movimiento', artReel, C.amber, 1.0, 20), tr: { type: 'zoom', d: 0.45, o: L => [L.cx, L.v ? 1110 : 640] } },
+        { d: 7.5, fn: nlBenefits, tr: { type: 'iris', d: 0.6, o: L => [L.cx, L.v ? 660 : 255], col: C.green } },
+        { d: 2.0, fn: marcaYears, tr: { type: 'push', d: 0.45 } },
+        { d: 3.6, fn: (ctx, L, lt) => endCard(ctx, L, lt, END_NL), tr: { type: 'wipe', d: 0.6, cols: [C.green, C.bg2], angle: -0.45 } },
       ],
     }),
   };

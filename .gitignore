@@ -6,3 +6,6 @@ Thumbs.db
 # Temporales
 _preview.html
 *.tmp
+
+# Videos exportados (pesados; se publican en redes, no en la web)
+redes-sociales/videos/*.mp4

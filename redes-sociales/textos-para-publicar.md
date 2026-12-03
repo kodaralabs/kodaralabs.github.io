@@ -5,6 +5,49 @@ WhatsApp de contacto: **+52 56 5349 1725**. Confirma el enlace de tu sitio antes
 
 ---
 
+## 🎬 VIDEOS (carpeta `videos/`)
+
+Los videos no traen música para que puedas poner un **sonido en tendencia** directo en TikTok o Instagram; eso ayuda mucho al alcance. Elige algo con ritmo de unos 120 BPM (pop, electrónico o corporativo con energía): los cortes del anuncio van a ese ritmo.
+
+### kodara-negocio-en-linea-vertical.mp4 · ⭐ Anuncio principal (30 s)
+Para TikTok, Reels, Stories y estados de WhatsApp. Úsalo también como anuncio pagado.
+
+**TikTok:**
+¿Tu negocio sigue invisible en internet? 👀 Si no te encuentran, no te compran.
+Te creamos tu página web, tienda en línea, sistema o invitación digital 🚀
+📲 Cotiza GRATIS por WhatsApp: +52 56 5349 1725
+#negocios #emprendedores #paginasweb #marketingdigital #pymes #tiendaenlinea #emprendimiento #mexico #negociosmexico #tecnologia #fyp #parati
+
+**Instagram (Reels):**
+¿Tu negocio sigue invisible en internet? 👀
+
+Hoy tus clientes te buscan en Google y en redes antes de comprar. Si no apareces, se van con tu competencia.
+
+Con KODARA Labs eso cambia:
+💻 Páginas web que venden
+🛒 Tiendas y pedidos en tiempo real
+📊 Sistemas para controlar tu negocio
+💌 Invitaciones digitales
+🎬 Videos animados para tus redes
+
+✅ Vende 24/7 · ✅ Más clientes · ✅ Pedidos por WhatsApp · ✅ Imagen profesional
+
++9 años de experiencia. Cotiza gratis 👉 +52 56 5349 1725
+
+#KodaraLabs #PaginasWeb #DesarrolloWeb #MarketingDigital #Emprendedores #Pymes #NegociosMexico #TiendaEnLinea #TransformacionDigital #DiseñoWeb #Mexico
+
+**Portada sugerida:** el cuadro con “¿Tu negocio sigue INVISIBLE en internet?” (segundo 1–2).
+
+### kodara-negocio-en-linea-cuadrado.mp4 · Feed de Facebook e Instagram
+Usa el mismo texto de Instagram. Es ideal para anuncios pagados en el feed.
+
+### kodara-marca-vertical.mp4 · kodara-invitaciones-vertical.mp4 · kodara-negocios-vertical.mp4 (15 s)
+Videos cortos para alternar entre semana. Puedes usar los textos de las imágenes 01, 04 y 02 de abajo.
+
+**Consejo:** publica el anuncio principal primero y fíjalo en tu perfil. Si lo vas a pautar, segmenta por tu ciudad, dueños de negocios de 25 a 55 años e intereses como emprendimiento y pequeñas empresas.
+
+---
+
 ## 01-marca.png · Lanzamiento de marca
 
 🚀 ¡Bienvenidos a KODARA Labs!

@@ -283,7 +283,7 @@
     <section class="hero container">
       <span class="eyebrow"><i></i> Nuevo · Estudio de video</span>
       <h1>Videos animados <span class="grad-text">para tus redes</span></h1>
-      <p class="lead">Spots publicitarios de 15 segundos con animación profesional: tipografía en movimiento, transiciones y tu marca en cada cuadro. Listos para publicar en Reels, TikTok, Estados de WhatsApp y el feed de Facebook e Instagram.</p>
+      <p class="lead">Spots publicitarios de 15 a 30 segundos con animación profesional: tipografía en movimiento, transiciones y tu marca en cada cuadro. Listos para publicar en Reels, TikTok, Estados de WhatsApp y el feed de Facebook e Instagram.</p>
       <div class="hero-ctas">
         <a class="btn btn-grad js-wa" href="https://wa.me/525653491725" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.6-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>
@@ -345,11 +345,11 @@
 
         <div class="side">
           <h2>Elige un spot</h2>
-          <p>Tres ejemplos hechos con nuestro motor de animación. El tuyo lo diseñamos con tu marca, tus colores y tu mensaje.</p>
+          <p>Cuatro ejemplos hechos con nuestro motor de animación. El tuyo lo diseñamos con tu marca, tus colores y tu mensaje.</p>
           <div class="spots" id="spots"></div>
           <div class="info">
             <div><strong>2 formatos</strong><span>Vertical 1080×1920 y cuadrado 1080×1080</span></div>
-            <div><strong>12–16 segundos</strong><span>La duración ideal para captar atención</span></div>
+            <div><strong>15–30 segundos</strong><span>La duración ideal para captar atención</span></div>
             <div><strong>Tu marca</strong><span>Logo, colores, textos y llamada a la acción</span></div>
             <div><strong>Listo para publicar</strong><span>Archivo de video para subir a tus redes</span></div>
           </div>
@@ -397,6 +397,8 @@
 </div>
 
 <script src="motion.js"></script>
+<script src="vendor/mp4-muxer.js"></script>
+<script src="export.js"></script>
 <script>
 (function () {
   'use strict';
@@ -535,10 +537,15 @@
     var MIME = canRecord ? pickMime() : '';
     var EXT = MIME.indexOf('video/mp4') === 0 ? 'mp4' : 'webm';
 
+    // Exportación cuadro por cuadro (MP4 H.264, calidad máxima) si el navegador la soporta
+    var hq = { ok: false };
+    if (window.KodaraExport) window.KodaraExport.supported().then(function (r) { hq = r; updateMeta(); });
+
     function updateMeta() {
       var dims = format === 'square' ? '1080×1080' : '1080×1920';
       badgeFmt.textContent = dims;
-      if (canRecord && MIME) dlHint.textContent = EXT.toUpperCase() + ' · ' + dims + ' · ' + Math.round(ctrl.duration) + ' s · se graba en tiempo real';
+      if (hq.ok) dlHint.textContent = 'MP4 (H.264) · ' + dims + ' · 30 fps · ' + Math.round(ctrl.duration) + ' s · calidad máxima';
+      else if (canRecord && MIME) dlHint.textContent = EXT.toUpperCase() + ' · ' + dims + ' · ' + Math.round(ctrl.duration) + ' s · se graba en tiempo real';
       else dlHint.textContent = 'La descarga requiere Chrome, Edge o Firefox en computadora.';
       progress.setAttribute('aria-valuemax', String(ctrl.duration));
       marks.innerHTML = '';
@@ -692,8 +699,39 @@
 
     dlBtn.addEventListener('click', function () { record(); });
 
+    function downloadBlob(blob, name) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    }
+
+    function recordHQ() {
+      var name = 'kodara-' + spotId + '-' + format + '.mp4';
+      lock(true);
+      ctrl.pause();
+      setStatus('Generando tu video cuadro por cuadro en alta calidad…');
+      recProgress(0);
+      window.KodaraExport.renderToBlob({ spot: spotId, format: format, fps: 30, onProgress: recProgress })
+        .then(function (blob) {
+          downloadBlob(blob, name);
+          lock(false); syncPlay();
+          setStatus('¡Listo! Se descargó ' + name + ' (MP4 H.264 · 30 fps · ' + (blob.size / 1048576).toFixed(1) + ' MB).', 'ok');
+          document.title = 'EXPORT_DONE ' + name + ' ' + blob.size;
+          if (qs.get('export') === '1') setTimeout(function () { window.close(); }, 2500);
+        })
+        .catch(function (e) {
+          lock(false); syncPlay();
+          hq = { ok: false };
+          setStatus('No se pudo generar en alta calidad (' + (e && e.message ? e.message : 'error') + '). Usaremos la grabación normal.', 'error');
+          document.title = 'EXPORT_ERROR ' + (e && e.message);
+        });
+    }
+
     function record() {
       if (recording) return;
+      if (hq.ok) { recordHQ(); return; }
       if (!canRecord || !MIME) {
         setStatus('Tu navegador no permite grabar el video desde la página. Prueba con Chrome, Edge o Firefox en computadora, o pídenos el archivo por WhatsApp.', 'error');
         return;
@@ -758,6 +796,14 @@
       });
       try { rec.start(500); } catch (e) { finish('No se pudo iniciar la grabación en este navegador.'); return; }
       wait(150).then(function () { ctrl.seek(0); ctrl.play(); });
+    }
+
+    // ?export=1 genera y descarga el MP4 automáticamente (útil para producir los archivos)
+    if (qs.get('export') === '1' && window.KodaraExport) {
+      KM.ready().then(function () { return window.KodaraExport.supported(); }).then(function (r) {
+        hq = r;
+        if (r.ok) recordHQ(); else document.title = 'EXPORT_ERROR sin H.264';
+      });
     }
 
     updateMeta(); updateWa(); render(ctrl.time);

@@ -16,6 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Great+Vibes&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/pro.css" />
+  <link rel="stylesheet" href="css/chatbot.css" />
 </head>
 <body>
   <div class="preloader" id="preloader" aria-hidden="true">
@@ -397,7 +398,8 @@
           <h2>Tu marca, <span class="gradient-text">en movimiento.</span></h2>
           <p>Creamos videos animados que detienen el scroll: perfectos para Reels, TikTok, estados de WhatsApp y anuncios pagados. Dale play a estos ejemplos.</p>
           <div class="spot-tabs" role="tablist" aria-label="Videos de ejemplo">
-            <button class="spot-tab is-active" role="tab" aria-selected="true" data-spot="marca">🚀 Lanzamiento de marca</button>
+            <button class="spot-tab is-active" role="tab" aria-selected="true" data-spot="negocio-en-linea">⭐ Anuncio principal</button>
+            <button class="spot-tab" role="tab" aria-selected="false" data-spot="marca">🚀 Lanzamiento de marca</button>
             <button class="spot-tab" role="tab" aria-selected="false" data-spot="invitaciones">💌 Invitaciones</button>
             <button class="spot-tab" role="tab" aria-selected="false" data-spot="negocios">🏪 Negocios</button>
           </div>
@@ -416,7 +418,7 @@
           <div class="phone-frame phone-frame--video">
             <span class="phone-frame__island"></span>
             <div class="screen screen--video">
-              <iframe id="spotFrame" data-src="videos/index.html?embed=1&amp;spot=marca&amp;format=vertical&amp;autoplay=1" title="Video publicitario animado" tabindex="-1"></iframe>
+              <iframe id="spotFrame" data-src="videos/index.html?embed=1&amp;spot=negocio-en-linea&amp;format=vertical&amp;autoplay=1" title="Video publicitario animado" tabindex="-1"></iframe>
               <div class="screen__loader"><span></span></div>
             </div>
           </div>
@@ -813,5 +815,6 @@
 
   <script src="js/main.js"></script>
   <script src="js/pro.js"></script>
+  <script src="js/chatbot.js"></script>
 </body>
 </html>
