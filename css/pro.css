@@ -350,3 +350,43 @@ a.ccard:hover .ccard__go { transform: translateX(3px); }
   .ccard-row { grid-template-columns: 1fr; }
   .wa-float { right: 16px; bottom: 16px; height: 54px; padding: 0 11px; }
 }
+
+/* =========================================================
+   v5 · 8 especialidades, AWS/NetSuite, visor de imágenes
+   ========================================================= */
+.services { grid-template-columns: repeat(4, 1fr); }
+.services .service { grid-column: auto; padding: 28px; }
+.service--aws { background: linear-gradient(160deg, rgba(255,153,0,.1), rgba(255,153,0,.02)); border-color: rgba(255,153,0,.3); }
+.service--ns { background: linear-gradient(160deg, rgba(31,111,178,.16), rgba(14,159,142,.04)); border-color: rgba(31,111,178,.4); }
+@media (max-width: 1080px) { .services { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .services { grid-template-columns: 1fr; } }
+
+/* Contador con la lista de especialidades */
+.stat--link { position: relative; display: block; color: inherit; cursor: pointer; transition: border-color .3s, transform .3s, background .3s; }
+.stat--link:hover, .stat--link:focus-visible { border-color: rgba(124,92,255,.55); background: var(--surface-2); transform: translateY(-3px); }
+.stat--link small span { color: var(--cyan); }
+.stat__tip { position: absolute; left: 50%; bottom: calc(100% + 12px); z-index: 20; width: 300px; padding: 16px; border-radius: 16px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; background: rgba(11,16,40,.97); border: 1px solid rgba(124,92,255,.45); box-shadow: 0 24px 60px -20px rgba(0,0,0,.8); opacity: 0; pointer-events: none; transform: translate(-50%, 8px); transition: opacity .25s, transform .3s; }
+.stat__tip b { width: 100%; font: 700 13px var(--font-head); letter-spacing: .08em; text-transform: uppercase; color: var(--cyan); margin-bottom: 4px; }
+.stat__tip span { padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: rgba(255,255,255,.06); border: 1px solid var(--border); color: var(--text); }
+.stat__tip::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; transform: translateX(-50%) rotate(45deg); background: rgba(11,16,40,.97); border-right: 1px solid rgba(124,92,255,.45); border-bottom: 1px solid rgba(124,92,255,.45); }
+.stat--link:hover .stat__tip, .stat--link:focus-visible .stat__tip { opacity: 1; transform: translate(-50%, 0); }
+@media (hover: none) { .stat__tip { display: none; } }
+
+/* Captura del trabajo: se abre en grande */
+.work__shot { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; overflow: hidden; }
+.work__shot img, .window img { user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
+.work__shot img { transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.work__shot:hover img { transform: scale(1.03); }
+.work__zoom { position: absolute; right: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: rgba(7,10,26,.72); border: 1px solid rgba(255,255,255,.25); backdrop-filter: blur(10px); color: #fff; font: 600 13.5px var(--font-body); transition: background .3s, transform .3s; }
+.work__zoom svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.work__shot:hover .work__zoom, .work__shot:focus-visible .work__zoom { background: var(--grad); transform: translateY(-2px); }
+
+/* Visor (lightbox) */
+.lightbox { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 24px; background: rgba(3,5,14,.88); backdrop-filter: blur(10px); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; cursor: zoom-out; }
+.lightbox.is-open { opacity: 1; visibility: visible; }
+.lightbox__fig { margin: 0; max-width: min(1200px, 100%); display: grid; gap: 12px; transform: scale(.96); transition: transform .4s cubic-bezier(.2,.8,.2,1); cursor: default; }
+.lightbox.is-open .lightbox__fig { transform: none; }
+.lightbox__fig img { width: 100%; height: auto; max-height: 80vh; object-fit: contain; border-radius: 14px; box-shadow: 0 40px 100px -20px rgba(0,0,0,.9); }
+.lightbox__fig figcaption { text-align: center; font-size: 14px; color: var(--muted); }
+.lightbox__close { position: absolute; top: 18px; right: 18px; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; transition: background .2s; }
+.lightbox__close:hover { background: rgba(255,255,255,.18); }

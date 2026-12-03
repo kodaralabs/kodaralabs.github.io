@@ -21,6 +21,39 @@ function hideScrollbars(frame) {
   $$(".js-wa-num").forEach((el) => (el.textContent = pretty));
 })();
 
+/* ---------- Visor de imágenes (lightbox) ---------- */
+(function lightbox() {
+  const triggers = $$("[data-lightbox]");
+  if (!triggers.length) return;
+  const box = document.createElement("div");
+  box.className = "lightbox";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  box.setAttribute("aria-label", "Vista ampliada");
+  box.innerHTML = `<button type="button" class="lightbox__close" aria-label="Cerrar">×</button>
+    <figure class="lightbox__fig"><img alt="" /><figcaption></figcaption></figure>`;
+  document.body.appendChild(box);
+  const img = $("img", box), cap = $("figcaption", box), closeBtn = $(".lightbox__close", box);
+  let last = null;
+  const open = (t) => {
+    last = t;
+    img.src = t.dataset.lightbox;
+    img.alt = $("img", t)?.alt || "";
+    cap.textContent = t.dataset.caption || "";
+    box.classList.add("is-open");
+    document.documentElement.style.overflow = "hidden";
+    closeBtn.focus();
+  };
+  const close = () => {
+    box.classList.remove("is-open");
+    document.documentElement.style.overflow = "";
+    if (last) last.focus();
+  };
+  triggers.forEach((t) => t.addEventListener("click", () => open(t)));
+  box.addEventListener("click", (e) => { if (e.target === box || e.target === closeBtn) close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && box.classList.contains("is-open")) close(); });
+})();
+
 /* ---------- Tarjeta de correo (se oculta si no hay correo configurado) ---------- */
 $$(".js-mail-card").forEach((card) => {
   if (!CONFIG.email) { card.remove(); return; }

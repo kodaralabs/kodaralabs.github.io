@@ -116,6 +116,8 @@
           <span class="tchip"><i style="--c:#5FA04E">No</i>Node.js</span>
           <span class="tchip"><i style="--c:#777BB4">Php</i>PHP</span>
           <span class="tchip"><i style="--c:#FF2D20">La</i>Laravel</span>
+          <span class="tchip"><i style="--c:#FF9900;--t:#1a1200">AWS</i>AWS</span>
+          <span class="tchip"><i style="--c:#569A31">S3</i>Amazon S3</span>
         </div>
       </div>
       <div class="tech__row" data-marquee data-dir="1" data-speed="30">
@@ -128,6 +130,8 @@
           <span class="tchip"><i style="--c:#F05032">Git</i>Git</span>
           <span class="tchip"><i style="--c:#22D3EE;--t:#04222a">{ }</i>APIs REST</span>
           <span class="tchip"><i style="--c:#A259FF">Fg</i>Figma</span>
+          <span class="tchip"><i style="--c:#1F6FB2">Ns</i>NetSuite</span>
+          <span class="tchip"><i style="--c:#0E9F8E">SS</i>SuiteScript</span>
         </div>
       </div>
     </section>
@@ -135,7 +139,14 @@
     <!-- ============ STATS ============ -->
     <section class="stats container">
       <div class="stat reveal"><strong><span class="count" data-to="9">0</span>+</strong><small>años de experiencia</small></div>
-      <div class="stat reveal"><strong><span class="count" data-to="6">0</span></strong><small>áreas de especialidad</small></div>
+      <a href="#servicios" class="stat stat--link reveal" aria-describedby="areasTip">
+        <strong><span class="count" data-to="8">0</span></strong><small>áreas de especialidad <span aria-hidden="true">→</span></small>
+        <span class="stat__tip" id="areasTip" role="tooltip">
+          <b>Nuestras 8 especialidades</b>
+          <span>Páginas web</span><span>Sistemas web</span><span>Invitaciones digitales</span><span>Software a la medida</span>
+          <span>Videos animados</span><span>Micrositios de eventos</span><span>Nube AWS y seguridad</span><span>Desarrollo en NetSuite</span>
+        </span>
+      </a>
       <div class="stat reveal"><strong><span class="count" data-to="100">0</span>%</strong><small>diseño responsivo</small></div>
       <div class="stat reveal"><strong><span class="count" data-to="24">0</span>h</strong><small>tiempo de respuesta</small></div>
     </section>
@@ -234,6 +245,34 @@
               <li>Ideal para escuelas y marcas</li>
             </ul>
             <a href="#trabajos" class="service__link">Ver proyecto real →</a>
+          </article>
+
+          <article class="card service service--aws reveal">
+            <div class="service__icon">
+              <svg viewBox="0 0 24 24"><path d="M7 17.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 17.9 8a4 4 0 0 1 .1 8"/><rect x="9" y="13" width="7" height="6" rx="1.5"/><path d="M10.5 13v-1.5a2 2 0 0 1 4 0V13"/></svg>
+            </div>
+            <h3>Nube AWS y seguridad</h3>
+            <p>Llevamos tus sitios y sistemas a Amazon Web Services con almacenamiento seguro y accesos bien protegidos.</p>
+            <ul>
+              <li>Almacenamiento seguro en Amazon S3</li>
+              <li>Accesos y permisos bien configurados</li>
+              <li>Respaldos de tu información</li>
+            </ul>
+            <a href="#contacto" data-service="Nube AWS y seguridad" class="service__link">Cotizar nube →</a>
+          </article>
+
+          <article class="card service service--ns reveal">
+            <div class="service__icon">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4a3 3 0 0 1 3 3V14M14 17.5h-4a3 3 0 0 1-3-3V10"/></svg>
+            </div>
+            <h3>Desarrollo en NetSuite</h3>
+            <p>Personalizamos tu ERP NetSuite para que trabaje exactamente como tu empresa lo necesita.</p>
+            <ul>
+              <li>Scripts a la medida (SuiteScript)</li>
+              <li>Automatización de procesos</li>
+              <li>Integraciones con otros sistemas</li>
+            </ul>
+            <a href="#contacto" data-service="NetSuite" class="service__link">Cotizar NetSuite →</a>
           </article>
         </div>
       </div>
@@ -373,8 +412,10 @@
             <div class="work__media">
               <div class="window work__window">
                 <div class="window__bar"><i></i><i></i><i></i><span>estreno · función única</span></div>
-                <img src="assets/trabajos/cineteca.jpg" alt="Micrositio de estreno con marquesina de cine iluminada" loading="lazy" width="1254" height="700" />
-                <span class="work__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+                <button type="button" class="work__shot" data-lightbox="assets/trabajos/cineteca.jpg" data-caption="Micrositio de estreno · Versión con datos de ejemplo para proteger la privacidad de nuestro cliente." aria-label="Ver la captura del micrositio en grande">
+                  <img src="assets/trabajos/cineteca.jpg" alt="Micrositio de estreno con marquesina de cine iluminada" loading="lazy" width="1254" height="700" draggable="false" />
+                  <span class="work__zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Ver en grande</span>
+                </button>
               </div>
             </div>
             <div class="work__body">
@@ -755,6 +796,8 @@
               <option value="Software a la medida">Software a la medida</option>
               <option value="Video publicitario animado">Video publicitario animado</option>
               <option value="Micrositio de evento">Micrositio de estreno o evento</option>
+              <option value="Nube AWS y seguridad">Nube AWS y seguridad</option>
+              <option value="NetSuite">Desarrollo en NetSuite</option>
               <option value="Plan Despegue">Plan Despegue</option>
               <option value="Plan Crecimiento">Plan Crecimiento</option>
               <option value="Otro">Otro</option>

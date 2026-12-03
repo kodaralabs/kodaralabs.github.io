@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Boda · Mariana y Andrés · 26 de diciembre de 2026</title>
-<meta name="description" content="Mariana y Andrés te invitan a su boda el 26 de diciembre de 2026.">
+<title>Boda · Mariana y Andrés · 18 de diciembre de 2027</title>
+<meta name="description" content="Mariana y Andrés te invitan a su boda el 18 de diciembre de 2027.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
@@ -275,7 +275,7 @@ section.finale{padding-bottom:6rem}
 <section class="hero">
 <h1>Mariana<span>&amp;</span>Andrés</h1>
 <p class="soft">Te invitamos a nuestra boda</p>
-<p class="date">Sábado 26 de diciembre de 2026</p>
+<p class="date">Sábado 18 de diciembre de 2027</p>
 <div class="cd" aria-live="off">
 <div><b id="d">--</b><small>días</small></div>
 <div><b id="h">--</b><small>horas</small></div>
@@ -293,7 +293,7 @@ section.finale{padding-bottom:6rem}
 <svg class="arch-ico" viewBox="0 0 40 40" aria-hidden="true"><use href="#flower"/></svg>
 <h2>Te invitamos a celebrar nuestra boda</h2>
 <p>Dos familias, un solo día para decir que sí. Queremos compartirlo contigo, que has sido parte de nuestra historia.</p>
-<div class="bigdate"><span class="dow">Sábado</span><div class="dnum"><b>26</b></div><span class="mon">diciembre de 2026</span></div>
+<div class="bigdate"><span class="dow">Sábado</span><div class="dnum"><b>18</b></div><span class="mon">diciembre de 2027</span></div>
 </div>
 <div class="events">
 <div class="ev rv">
@@ -313,7 +313,7 @@ section.finale{padding-bottom:6rem}
 </div>
 <p class="hint rv">Toca para abrir el mapa y guarda la fecha en tu calendario.</p>
 <div class="orn"><svg><use href="#diamond"/></svg></div>
-<a class="btn" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Boda%20Mariana%20y%20Andrés&amp;dates=20261226T130000%2F20261226T210000&amp;ctz=America%2FMexico_City&amp;location=Parroquia%20San%20Francisco&amp;details=Ceremonia%201%3A00%20pm.%20Recepci%C3%B3n%202%3A00%20pm." target="_blank" rel="noopener">Agregar al calendario</a>
+<a class="btn" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Boda%20Mariana%20y%20Andrés&amp;dates=20271218T130000%2F20271218T210000&amp;ctz=America%2FMexico_City&amp;location=Parroquia%20San%20Francisco&amp;details=Ceremonia%201%3A00%20pm.%20Recepci%C3%B3n%202%3A00%20pm." target="_blank" rel="noopener">Agregar al calendario</a>
 </div>
 </section>
 
@@ -333,10 +333,10 @@ section.finale{padding-bottom:6rem}
 <canvas id="fw" aria-hidden="true"></canvas>
 <svg class="corner tl"><use href="#corner"/></svg><svg class="corner tr"><use href="#corner"/></svg><svg class="corner bl"><use href="#corner"/></svg><svg class="corner br"><use href="#corner"/></svg>
 <div class="wrap">
-<p class="fkick rv">26 de diciembre de 2026</p>
+<p class="fkick rv">18 de diciembre de 2027</p>
 <h2 class="ftitle shine rv">¿Estás listo para la mejor fiesta de fin de año?</h2>
 <div class="fdays rv"><span>faltan</span><b id="dd">--</b><span>días</span></div>
-<a class="btn big rv" href="https://wa.me/525653491725?text=Hola%2C%20%C2%A1s%C3%AD%2C%20estoy%20listo%21%20Confirmo%20mi%20asistencia%20a%20la%20boda%20de%20Mariana%20y%20Andrés%20el%2026%20de%20diciembre." target="_blank" rel="noopener">¡Sí, ahí estaré!</a>
+<a class="btn big rv" href="https://wa.me/525653491725?text=Hola%2C%20%C2%A1s%C3%AD%2C%20estoy%20listo%21%20Confirmo%20mi%20asistencia%20a%20la%20boda%20de%20Mariana%20y%20Andrés%20el%2018%20de%20diciembre." target="_blank" rel="noopener">¡Sí, ahí estaré!</a>
 <button class="btn share rv" id="share" type="button">Compartir invitación</button>
 <p class="fsign rv">Mariana y Andrés · Con cariño</p>
 </div>
@@ -368,7 +368,7 @@ section.finale{padding-bottom:6rem}
 <script>
 var cover=document.getElementById('cover');
 cover.addEventListener('click',function(){cover.classList.add('off')});
-var target=new Date(2026,11,26,0,0,0).getTime();
+var target=new Date(2027,11,18,0,0,0).getTime();
 function tick(){
 var t=Math.max(0,target-Date.now());
 var v={d:Math.floor(t/864e5),h:Math.floor(t%864e5/36e5),m:Math.floor(t%36e5/6e4),s:Math.floor(t%6e4/1e3)};
@@ -540,7 +540,7 @@ function upd(){tk=false;var h=document.documentElement.scrollHeight-innerHeight;
 addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(upd)}},{passive:true});upd();
 /* contador: números que cambian con animación + días en el final */
 ['d','h','m','s'].forEach(function(id){var el=document.getElementById(id);new MutationObserver(function(){if(reduce)return;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}).observe(el,{childList:true,characterData:true,subtree:true})});
-function days(){var t=new Date(2026,11,26,0,0,0).getTime()-Date.now();document.getElementById('dd').textContent=Math.max(0,Math.ceil(t/864e5))}
+function days(){var t=new Date(2027,11,18,0,0,0).getTime()-Date.now();document.getElementById('dd').textContent=Math.max(0,Math.ceil(t/864e5))}
 days();setInterval(days,60000);
 /* inclinación 3D suave (solo con puntero) */
 if(!reduce&&matchMedia('(hover:hover) and (pointer:fine)').matches){
@@ -550,7 +550,7 @@ el.addEventListener('pointermove',function(e){var r=el.getBoundingClientRect(),x
 el.addEventListener('pointerleave',function(){el.style.transform=''})})}
 /* compartir: menú propio, igual en Android, iOS y web */
 var sh=document.getElementById('share'),shs=document.getElementById('shs'),lastF=null;
-function shareData(){var u=location.href.split('#')[0];return{u:u,t:'Te invitamos a la boda de Mariana y Andrés, 26 de diciembre de 2026. Aquí está la invitación:'}}
+function shareData(){var u=location.href.split('#')[0];return{u:u,t:'Te invitamos a la boda de Mariana y Andrés, 18 de diciembre de 2027. Aquí está la invitación:'}}
 function setLinks(){var d=shareData(),u=encodeURIComponent(d.u),t=encodeURIComponent(d.t),both=encodeURIComponent(d.t+' '+d.u);
 document.getElementById('o-wa').href='https://wa.me/?text='+both;
 document.getElementById('o-fb').href='https://www.facebook.com/sharer/sharer.php?u='+u+'&quote='+t;

@@ -174,7 +174,7 @@
     software() {
       lead.servicio = "Software a la medida";
       awaiting = "detalleLibre";
-      say(["⚙️ Automatizamos procesos, conectamos tus herramientas y creamos apps hechas para ti.",
+      say(["⚙️ Automatizamos procesos, conectamos tus herramientas, desarrollamos en <b>NetSuite</b> y llevamos tus sistemas a la nube de <b>AWS</b> de forma segura.",
            "Cuéntame en una frase qué te gustaría resolver."], [], "Ej. Quiero automatizar mis facturas…");
     },
     tiempo() {
@@ -236,7 +236,7 @@
     [/(invitaci|boda|\bxv\b|quince|bautiz|cumple|evento|fiesta)/, () => flow.invitacion()],
     [/(video|reel|tiktok|anuncio|animaci|\bclip)/, () => flow.video()],
     [/(sistema|inventario|punto de venta|\bpos\b|\bcrm\b|agenda|citas|administra)/, () => flow.sistema()],
-    [/(software|\bapps?\b|aplicaci|automatiz|\bapi\b|integra)/, () => flow.software()],
+    [/(software|\bapps?\b|aplicaci|automatiz|\bapi\b|integra|\baws\b|amazon|\bnube\b|cloud|\bs3\b|netsuite|suitescript|\berp\b|servidor|hosting)/, () => flow.software()],
     [/(pagina|\bweb\b|sitio|landing|tienda|ecommerce|e-commerce|google)/, () => flow.web()],
     [/(precio|costo|cuanto|cotiza|presupuesto|cobran|tarifa)/, () => flow.precios()],
     [/(tiempo|tarda|cuando|\bdias\b|semanas|urgente)/, () => flow.tiempos()],
