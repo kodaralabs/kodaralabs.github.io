@@ -6,7 +6,7 @@
 #   1. Une css/fonts.css + styles.css + pro.css + chatbot.css,
 #      los minifica y los incrusta en index.html (sin peticiones
 #      que bloqueen el primer dibujo de la página).
-#   2. Une js/main.js + pro.js + chatbot.js en js/app.js
+#   2. Une js/main.js + pro.js en js/app.js (el chatbot se carga después)
 #      (un solo archivo que se carga con "defer").
 #
 # Edita siempre los archivos originales de css/ y js/ y luego
@@ -26,8 +26,8 @@ CSS="$css" perl -0777 -i -pe '
 
 # 2) JS en un solo archivo
 {
-  echo "/* Generado por herramientas/construir.sh a partir de js/main.js, js/pro.js y js/chatbot.js. No editar aquí. */"
-  for f in js/main.js js/pro.js js/chatbot.js; do
+  echo "/* Generado por herramientas/construir.sh a partir de js/main.js y js/pro.js (chatbot.js se carga aparte, después). No editar aquí. */"
+  for f in js/main.js js/pro.js; do
     echo ";/* ---- $f ---- */"
     cat "$f"
     echo

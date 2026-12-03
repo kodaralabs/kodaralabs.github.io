@@ -21,6 +21,19 @@ function hideScrollbars(frame) {
   $$(".js-wa-num").forEach((el) => (el.textContent = pretty));
 })();
 
+/* ---------- Chatbot: se carga cuando la página ya terminó (no retrasa la carga) ---------- */
+(function lazyKodi() {
+  let done = false;
+  const load = () => {
+    if (done) return; done = true;
+    const s = document.createElement("script");
+    s.src = "js/chatbot.js";
+    document.body.appendChild(s);
+  };
+  addEventListener("load", () => ("requestIdleCallback" in window ? requestIdleCallback(load, { timeout: 3000 }) : setTimeout(load, 2000)), { once: true });
+  ["pointerdown", "keydown", "touchstart"].forEach((ev) => addEventListener(ev, load, { once: true, passive: true }));
+})();
+
 /* ---------- Visor de imágenes (lightbox) ---------- */
 (function lightbox() {
   const triggers = $$("[data-lightbox]");
@@ -172,13 +185,12 @@ $$(".js-mail-card").forEach((card) => {
   let current = "restaurante", started = false;
 
   // Escala cada iframe para que la página se vea a tamaño real dentro del dispositivo
-  const fit = (screen) => {
+  const fit = (screen, width) => {
     const frame = $("iframe", screen), w = +screen.dataset.w, h = +screen.dataset.h;
-    const s = screen.clientWidth / w;
     frame.style.width = w + "px"; frame.style.height = h + "px";
-    frame.style.transform = `scale(${s})`;
+    frame.style.transform = `scale(${width / w})`;
   };
-  const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target)));
+  const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target, e.contentRect.width)));
   screens.forEach((s) => {
     ro.observe(s);
     const frame = $("iframe", s);
@@ -203,8 +215,10 @@ $$(".js-mail-card").forEach((card) => {
     glider.style.width = b.w + "px";
     glider.style.transform = `translateX(${b.x}px)`;
   };
-  if (glider) new ResizeObserver(() => {
-    tabBox = new Map(tabs.map((t) => [t, { x: t.offsetLeft, w: t.offsetWidth }]));
+  // Las pestañas son columnas iguales (padding y separación de 6 px): se calculan sin leer el diseño
+  if (glider) new ResizeObserver(([e]) => {
+    const GAP = 6, PAD = 6, n = tabs.length, tw = (e.contentRect.width - GAP * (n - 1)) / n;
+    tabBox = new Map(tabs.map((t, i) => [t, { x: PAD + i * (tw + GAP), w: tw }]));
     moveGlider();
   }).observe($(".pf-tabs"));
 
@@ -217,7 +231,7 @@ $$(".js-mail-card").forEach((card) => {
     $("#pfFeats").innerHTML = d.feats.map((f, i) => `<li style="--i:${i}">${f}</li>`).join("");
     $("#pfOpen").href = d.url;
     $("#pfWant").href = waLink(`¡Hola KODARA Labs! 👋 Vi la demo de ${d.title} y quiero algo así para mi negocio.`);
-    if (animate) { info.classList.remove("is-swapping"); void info.offsetWidth; info.classList.add("is-swapping"); }
+    if (animate) { info.classList.remove("is-swapping"); requestAnimationFrame(() => requestAnimationFrame(() => info.classList.add("is-swapping"))); }
     if (started) load();
   };
 
@@ -243,10 +257,18 @@ $$(".js-mail-card").forEach((card) => {
     views.forEach((b) => { const on = b.dataset.view === v; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
     movePill(); // las pantallas se reajustan solas con su ResizeObserver
   };
-  if (pill) new ResizeObserver(() => {
-    viewBox = new Map(views.map((b) => [b, { x: b.offsetLeft, w: b.offsetWidth }]));
-    movePill();
-  }).observe($(".pf__views"));
+  // Ancho de cada botón desde ResizeObserver; posición = padding + anchos previos + separación (4 px)
+  if (pill) {
+    const widths = new Map();
+    const roViews = new ResizeObserver((entries) => {
+      entries.forEach((e) => widths.set(e.target, e.borderBoxSize && e.borderBoxSize[0] ? e.borderBoxSize[0].inlineSize : e.contentRect.width));
+      let x = 4;
+      viewBox = new Map();
+      views.forEach((b) => { const w = widths.get(b) || 0; viewBox.set(b, { x, w }); x += w + 4; });
+      movePill();
+    });
+    views.forEach((b) => roViews.observe(b, { box: "border-box" }));
+  }
   views.forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
   if (innerWidth < 600) setView("mobile");
 
@@ -286,9 +308,11 @@ $$(".js-mail-card").forEach((card) => {
   const rows = $$("[data-marquee]");
   if (!rows.length) return;
   const slow = reduceMotion ? 0.35 : 1;
-  let scrollV = 0, lastY = scrollY;
+  let scrollV = 0, lastY = null;
   addEventListener("scroll", () => {
-    const d = scrollY - lastY; lastY = scrollY;
+    const y = scrollY;
+    if (lastY === null) lastY = y;
+    const d = y - lastY; lastY = y;
     scrollV = Math.max(-80, Math.min(80, scrollV + d * 0.5));
   }, { passive: true });
 
@@ -297,16 +321,17 @@ $$(".js-mail-card").forEach((card) => {
     const originals = [...track.children];
     const m = { row, track, pos: 0, period: 0, fling: 0, skew: 0, cur: 0, hover: false, drag: null, visible: true,
       dir: +row.dataset.dir || -1, speed: (+row.dataset.speed || 40) * slow, boost: row.hasAttribute("data-scroll-boost") };
-    // Medidas dentro de ResizeObserver: el diseño ya está calculado y no se fuerza otro.
-    // El carril contiene k copias iguales; periodo de una copia = (ancho + separación) / k.
-    let gap = -1;
-    const ro = new ResizeObserver(() => {
-      if (gap < 0) gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    // Medidas tomadas de los datos de ResizeObserver (sin leer el diseño).
+    // El carril contiene k copias iguales; periodo de una copia = (ancho del contenido + separación) / k.
+    const gap = +row.dataset.gap || 0;
+    let trackW = 0, rowW = 0;
+    const ro = new ResizeObserver((entries) => {
+      entries.forEach((e) => { if (e.target === track) trackW = e.contentRect.width; else rowW = e.contentRect.width; });
       const k = track.children.length / originals.length;
-      const period = (track.scrollWidth + gap) / k;
-      if (!period) return;
+      const period = (trackW + gap) / k;
+      if (!period || !rowW) return;
       m.period = period;
-      const need = Math.min(12, Math.ceil((row.clientWidth * 2 + 200) / period));
+      const need = Math.min(12, Math.ceil((rowW * 2 + 200) / period));
       for (let i = k; i < need; i++) {
         originals.forEach((n) => { const c = n.cloneNode(true); c.setAttribute("aria-hidden", "true"); track.appendChild(c); });
       }
@@ -400,13 +425,13 @@ $$(".pf__actions .btn, .contact .btn--primary").forEach((btn) => {
 
 /* ---------- Pantallas con carga diferida (trabajos reales y videos) ---------- */
 (function lazyScreens() {
-  const fit = (screen) => {
+  const fit = (screen, width) => {
     const frame = $("iframe", screen), w = +screen.dataset.w, h = +screen.dataset.h;
     if (!w) return; // las pantallas de video llenan su marco sin escalar
     frame.style.width = w + "px"; frame.style.height = h + "px";
-    frame.style.transform = `scale(${screen.clientWidth / w})`;
+    frame.style.transform = `scale(${width / w})`;
   };
-  const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target)));
+  const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target, e.contentRect.width)));
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {
     if (!e.isIntersecting) return;
     const frame = $("iframe", e.target);

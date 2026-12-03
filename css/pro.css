@@ -389,3 +389,25 @@ a.ccard:hover .ccard__go { transform: translateX(3px); }
 .hero__visual.hero-in { animation-delay: .2s; }
 @keyframes heroIn { from { transform: translateY(22px); } }
 @media (prefers-reduced-motion: reduce) { .hero-in { animation: none; } }
+
+/* =========================================================
+   v7 · Contraste (accesibilidad) y animaciones compuestas
+   ========================================================= */
+.code .c, .bento__code .c { color: #8C95C2; }
+.pf-tab small { opacity: .92; }
+.inv__kicker { color: #7A6420; }
+.phone[data-theme="xv"] .inv__kicker { color: #9B1F64; }
+.phone[data-theme="bautizo"] .inv__kicker { color: #2F6A94; }
+.phone[data-theme="corp"] .inv__kicker { color: var(--a); }
+/* Palabras de la banda: relleno tenue (contraste 3:1 para texto grande) */
+.band__track span, .band__row--alt .band__track span { -webkit-text-stroke: 0; color: rgba(245,247,255,.42); }
+.band__track span:nth-of-type(odd) { color: transparent; }
+.band__row--alt .band__track span:nth-of-type(odd) { background: none; color: rgba(245,247,255,.42); }
+.band__track span:hover { color: rgba(245,247,255,.9); }
+/* Punto que late: solo transform y opacidad (los procesa la tarjeta gráfica) */
+.pill__dot { position: relative; animation: none; box-shadow: none; }
+.pill__dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #34D399; animation: dotPing 2s cubic-bezier(0,0,.2,1) infinite; }
+@keyframes dotPing { 75%, 100% { transform: scale(2.6); opacity: 0; } }
+/* Línea del proceso: se llena al aparecer */
+.timeline__line span { transition: transform 1.6s cubic-bezier(.2,.8,.2,1) .15s; }
+.timeline.is-filled .timeline__line span { transform: scaleX(1); }

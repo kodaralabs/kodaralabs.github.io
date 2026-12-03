@@ -46,27 +46,20 @@ $$("[data-service]").forEach((a) => a.addEventListener("click", () => {
 const progress = $(".scroll-progress");
 const timeline = $("#timeline");
 const timelineFill = $("#timelineFill");
-let ticking = false;
-// Medidas en caché: se toman dentro de ResizeObserver (el diseño ya está calculado),
-// así el scroll nunca obliga al navegador a recalcular el diseño.
-let docH = 0, vh = innerHeight, tlTop = 0, tlH = 0;
+let ticking = false, docH = 0;
+// Altura de la página desde los datos de ResizeObserver: no obliga a recalcular el diseño
+new ResizeObserver(([e]) => { docH = e.contentRect.height; }).observe(document.documentElement);
 function onScroll() {
-  const y = scrollY, max = docH - vh;
+  const y = scrollY, max = docH - innerHeight;
   progress.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
   nav.classList.toggle("is-scrolled", y > 20);
-  if (timeline && tlH) {
-    const top = tlTop - y;
-    const p = Math.min(1, Math.max(0, (vh * 0.8 - top) / (tlH + vh * 0.3)));
-    timelineFill.style.transform = `scaleX(${p})`;
-  }
   ticking = false;
 }
-new ResizeObserver(() => {
-  docH = document.documentElement.scrollHeight; vh = innerHeight;
-  if (timeline) { const r = timeline.getBoundingClientRect(); tlTop = r.top + scrollY; tlH = r.height; }
-  onScroll();
-}).observe(document.body);
 addEventListener("scroll", () => { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } }, { passive: true });
+// La línea del proceso se llena sola al aparecer en pantalla
+if (timeline) {
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { timeline.classList.add("is-filled"); o.disconnect(); } }, { threshold: 0.3 }).observe(timeline);
+}
 
 // Enlace activo según la sección visible
 const sections = $$("main section[id]");
@@ -293,7 +286,9 @@ $$(".magnetic").forEach((btn) => {
     $("#invDress").textContent = t.dress;
     target = t.date;
     $("#invToast").classList.remove("show");
-    phone.classList.remove("swap"); void phone.offsetWidth; phone.classList.add("swap");
+    // Reinicia la animación sin forzar al navegador a recalcular el diseño
+    phone.classList.remove("swap");
+    requestAnimationFrame(() => requestAnimationFrame(() => phone.classList.add("swap")));
   };
   $$(".tab").forEach((tab) => tab.addEventListener("click", () => {
     $$(".tab").forEach((t) => { t.classList.remove("is-active"); t.setAttribute("aria-selected", "false"); });

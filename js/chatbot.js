@@ -15,7 +15,7 @@
   root.className = "kodi";
   root.innerHTML = `
     <button class="kodi__launcher" type="button" aria-label="Abrir chat con el asistente" aria-expanded="false" aria-controls="kodiPanel">
-      <img src="assets/logo-mark.svg" alt="" width="34" height="34" class="kodi__launcher-logo" />
+      <svg class="kodi__launcher-logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#kdr-logo"/></svg>
       <svg class="kodi__launcher-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
       <span class="kodi__dot" aria-hidden="true">1</span>
     </button>
@@ -25,7 +25,7 @@
     </div>
     <section class="kodi__panel" id="kodiPanel" role="dialog" aria-label="Asistente de KODARA Labs" aria-modal="false">
       <header class="kodi__head">
-        <div class="kodi__avatar"><img src="assets/logo-mark.svg" alt="" width="40" height="40" /><i></i></div>
+        <div class="kodi__avatar"><svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><use href="#kdr-logo"/></svg><i></i></div>
         <div class="kodi__who"><b>Kodi · Asistente</b><small>KODARA Labs · en línea</small></div>
         <button type="button" class="kodi__restart" aria-label="Reiniciar conversación" title="Empezar de nuevo">
           <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
