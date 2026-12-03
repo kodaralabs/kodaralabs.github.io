@@ -137,6 +137,7 @@
         pick("detalle", "📦 Inventario", flow.usuarios),
         pick("detalle", "👥 Clientes (CRM)", flow.usuarios),
         pick("detalle", "📅 Citas y agenda", flow.usuarios),
+        pick("detalle", "🧮 Facturación (SAT · CFDI)", flow.usuarios),
         pick("detalle", "✨ Otra cosa", flow.usuarios),
       ]);
     },
@@ -235,9 +236,9 @@
   const INTENTS = [
     [/(invitaci|boda|\bxv\b|quince|bautiz|cumple|evento|fiesta)/, () => flow.invitacion()],
     [/(video|reel|tiktok|anuncio|animaci|\bclip)/, () => flow.video()],
-    [/(sistema|inventario|punto de venta|\bpos\b|\bcrm\b|agenda|citas|administra)/, () => flow.sistema()],
+    [/(sistema|inventario|punto de venta|\bpos\b|\bcrm\b|agenda|citas|administra|factur|cfdi|\bsat\b)/, () => flow.sistema()],
     [/(software|\bapps?\b|aplicaci|automatiz|\bapi\b|integra|\baws\b|amazon|\bnube\b|cloud|\bs3\b|netsuite|suitescript|\berp\b|servidor|hosting)/, () => flow.software()],
-    [/(pagina|\bweb\b|sitio|landing|tienda|ecommerce|e-commerce|google)/, () => flow.web()],
+    [/(pagina|\bweb\b|sitio|landing|tienda|ecommerce|e-commerce|google|stripe|paypal|mercado ?pago|cobrar|pagos? en linea)/, () => flow.web()],
     [/(precio|costo|cuanto|cotiza|presupuesto|cobran|tarifa)/, () => flow.precios()],
     [/(tiempo|tarda|cuando|\bdias\b|semanas|urgente)/, () => flow.tiempos()],
     [/(ejemplo|portafolio|\bdemos?\b|trabajos|muestra|\bver\b)/, () => flow.ejemplos()],

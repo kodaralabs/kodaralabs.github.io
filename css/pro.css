@@ -411,3 +411,14 @@ a.ccard:hover .ccard__go { transform: translateX(3px); }
 /* Línea del proceso: se llena al aparecer */
 .timeline__line span { transition: transform 1.6s cubic-bezier(.2,.8,.2,1) .15s; }
 .timeline.is-filled .timeline__line span { transform: scaleX(1); }
+
+/* =========================================================
+   v8 · Experiencia comprobada
+   ========================================================= */
+.xp__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.xp__item { display: grid; align-content: start; gap: 4px; padding: 30px; }
+.xp__item strong { font: 700 clamp(40px, 4.4vw, 56px)/1 var(--font-head); letter-spacing: -0.03em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.xp__label { font: 600 15px var(--font-body); color: var(--text); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+.xp__item p { margin: 0; color: var(--muted); font-size: 15px; }
+@media (max-width: 1080px) { .xp__grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .xp__grid { grid-template-columns: 1fr; } }
