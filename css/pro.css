@@ -253,3 +253,100 @@
   .work { grid-template-columns: 1fr; padding: 22px; }
   .work__media--phone { width: 62%; margin-inline: auto; }
 }
+
+/* =========================================================
+   v4 · Carruseles, botones del portafolio, contacto y WhatsApp
+   ========================================================= */
+
+/* ---------- Carrusel de tecnologías ---------- */
+.tech { display: grid; gap: 14px; padding: 34px 0 32px; border-block: 1px solid var(--border); background: rgba(255,255,255,.012); overflow: hidden; }
+.tech__title { margin: 0 0 6px; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+.tech__row, .band__row { overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.tech__row { mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+.tech__row.is-dragging, .band__row.is-dragging { cursor: grabbing; }
+.tech__track { display: flex; gap: 14px; width: max-content; padding: 6px 0; will-change: transform; }
+.tchip { display: inline-flex; align-items: center; gap: 12px; padding: 9px 20px 9px 9px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); font: 600 16px var(--font-head); color: rgba(245,247,255,.8); white-space: nowrap; transition: border-color .3s, background .3s, color .3s, transform .3s; }
+.tchip i { font-style: normal; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font: 700 12.5px var(--font-head); letter-spacing: -.02em; background: var(--c); color: var(--t, #fff); box-shadow: 0 6px 18px -6px var(--c); }
+.tchip:hover { border-color: rgba(124,92,255,.55); background: var(--surface-2); color: #fff; transform: translateY(-3px); }
+
+/* ---------- Banda de texto en movimiento ---------- */
+.band { display: grid; gap: 12px; padding: 28px 0; }
+.band__track { gap: 40px; padding: 0 20px; transform-origin: center; }
+.band__row--alt .band__track span { font-size: clamp(26px, 3.6vw, 52px); -webkit-text-stroke: 1px rgba(245,247,255,.22); background: none; color: transparent; }
+.band__row--alt .band__track span:hover { color: rgba(245,247,255,.85); -webkit-text-stroke: 0; }
+.band__row--alt .band__track i { font-size: 14px; color: var(--magenta); }
+.band__track span { transition: color .3s, -webkit-text-stroke-color .3s; }
+.band__track span:not(:nth-of-type(odd)):hover { color: rgba(245,247,255,.9); }
+
+/* ---------- Selector de vista con indicador deslizante ---------- */
+.pf__views { position: relative; }
+.pf__view { position: relative; z-index: 1; }
+.pf__view.is-active { background: none; }
+.pf__views-pill { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 10px; background: linear-gradient(120deg, rgba(124,92,255,.45), rgba(34,211,238,.3)); border: 1px solid rgba(124,92,255,.55); box-shadow: 0 6px 20px -8px rgba(124,92,255,.8); transition: transform .45s cubic-bezier(.2,.8,.2,1), width .45s cubic-bezier(.2,.8,.2,1); }
+
+/* ---------- Botones de acción del portafolio ---------- */
+.pf { grid-template-columns: 380px 1fr; }
+.pf__actions--cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.pf-btn__text { flex: 1; }
+.pf-btn { padding: 12px 16px 12px 12px; }
+.pf-btn { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 700 15.5px var(--font-head); line-height: 1.15; overflow: hidden; isolation: isolate; transition: transform .3s cubic-bezier(.2,.8,.2,1), border-color .3s, box-shadow .3s, background .3s; }
+.pf-btn__icon { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.pf-btn__icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pf-btn__text { display: grid; gap: 3px; text-align: left; white-space: nowrap; }
+.pf-btn__text small { font: 600 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+.pf-btn::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.18) 50%, transparent 70%); transform: translateX(-120%); transition: transform .8s ease; }
+.pf-btn:hover { transform: translateY(-3px); }
+.pf-btn:hover::after { transform: translateX(120%); }
+.pf-btn:hover .pf-btn__icon { transform: scale(1.08) rotate(-6deg); }
+.pf-btn--main { background: linear-gradient(120deg, var(--violet), #4F7DFF 55%, var(--cyan)); border-color: transparent; color: #fff; box-shadow: 0 14px 34px -12px rgba(124,92,255,.85); }
+.pf-btn--main .pf-btn__icon { background: rgba(255,255,255,.18); }
+.pf-btn--main:hover { box-shadow: 0 18px 44px -12px rgba(34,211,238,.7); }
+.pf-btn--wa { background: linear-gradient(135deg, rgba(37,211,102,.12), rgba(37,211,102,.03)); border-color: rgba(37,211,102,.35); }
+.pf-btn--wa .pf-btn__icon { background: #25D366; color: #fff; box-shadow: 0 6px 18px -6px rgba(37,211,102,.9); }
+.pf-btn--wa .pf-btn__icon svg { width: 22px; height: 22px; stroke: none; }
+.pf-btn--wa small { color: #4ADE80; opacity: 1; }
+.pf-btn--wa:hover { border-color: rgba(37,211,102,.7); box-shadow: 0 16px 40px -16px rgba(37,211,102,.6); }
+
+/* ---------- Tarjetas de contacto ---------- */
+.ccards { display: grid; gap: 12px; margin-top: 30px; max-width: 470px; }
+.ccard { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); transition: transform .3s cubic-bezier(.2,.8,.2,1), border-color .3s, box-shadow .3s; }
+.ccard__icon { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 14px; background: rgba(124,92,255,.14); border: 1px solid rgba(124,92,255,.3); color: #CFC4FF; }
+.ccard__icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ccard__text { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.ccard__text small { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.ccard__text b { font: 600 17px var(--font-head); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ccard__go { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.06); color: var(--text); transition: transform .3s, background .3s; }
+.ccard__go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+a.ccard:hover { transform: translateY(-3px); }
+a.ccard:hover .ccard__go { transform: translateX(3px); }
+.ccard--wa { padding: 18px 20px; background: linear-gradient(135deg, rgba(37,211,102,.14), rgba(37,211,102,.03)); border-color: rgba(37,211,102,.35); }
+.ccard--wa .ccard__icon { width: 54px; height: 54px; border-radius: 16px; background: #25D366; border-color: transparent; color: #fff; box-shadow: 0 10px 26px -8px rgba(37,211,102,.85); }
+.ccard--wa .ccard__icon svg { width: 28px; height: 28px; stroke: none; }
+.ccard--wa .ccard__text small { color: #4ADE80; }
+.ccard--wa .ccard__text b { font-size: 22px; letter-spacing: .02em; }
+.ccard--wa:hover { border-color: rgba(37,211,102,.7); box-shadow: 0 22px 50px -22px rgba(37,211,102,.6); }
+.ccard--wa:hover .ccard__go { background: #25D366; color: #fff; }
+.ccard-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ccard--mini { padding: 14px; gap: 12px; }
+.ccard--mini .ccard__icon { width: 40px; height: 40px; border-radius: 12px; }
+.ccard--mini .ccard__icon svg { width: 19px; height: 19px; }
+.ccard--mini .ccard__text b { font-size: 14.5px; white-space: normal; }
+
+/* ---------- Botón flotante de WhatsApp ---------- */
+.wa-float { width: auto; height: 58px; padding: 0 13px; border-radius: 999px; display: flex; align-items: center; background: linear-gradient(135deg, #2BE07A, #1EBE5A); box-shadow: 0 14px 34px -10px rgba(37,211,102,.75), inset 0 1px 0 rgba(255,255,255,.35); transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .4s, box-shadow .3s; }
+.wa-float svg { width: 32px; height: 32px; flex: none; }
+.wa-float::before { border-radius: 999px; border-color: rgba(37,211,102,.55); }
+.wa-float__label { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; font: 500 14px var(--font-body); transition: max-width .5s cubic-bezier(.2,.8,.2,1), opacity .3s, margin .5s cubic-bezier(.2,.8,.2,1); }
+.wa-float__label b { font-weight: 800; }
+.wa-float:hover, .wa-float.is-peek { transform: translateY(-2px); box-shadow: 0 18px 40px -10px rgba(37,211,102,.85), inset 0 1px 0 rgba(255,255,255,.35); }
+.wa-float:hover .wa-float__label, .wa-float.is-peek .wa-float__label { max-width: 190px; opacity: 1; margin: 0 10px 0 8px; }
+.wa-float.is-hidden { opacity: 0; transform: translateY(24px) scale(.85); pointer-events: none; }
+
+@media (max-width: 1080px) { .pf { grid-template-columns: 1fr; } .pf__actions--cards { max-width: 420px; margin-inline: auto; } .ccards { margin-inline: 0; } }
+@media (max-width: 600px) {
+  .tchip { font-size: 14.5px; padding: 7px 16px 7px 7px; }
+  .tchip i { width: 34px; height: 34px; }
+  .ccard--wa .ccard__text b { font-size: 19px; }
+  .ccard-row { grid-template-columns: 1fr; }
+  .wa-float { right: 16px; bottom: 16px; height: 54px; padding: 0 11px; }
+}

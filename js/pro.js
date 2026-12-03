@@ -21,6 +21,24 @@ function hideScrollbars(frame) {
   $$(".js-wa-num").forEach((el) => (el.textContent = pretty));
 })();
 
+/* ---------- Tarjeta de correo (se oculta si no hay correo configurado) ---------- */
+$$(".js-mail-card").forEach((card) => {
+  if (!CONFIG.email) { card.remove(); return; }
+  card.href = `mailto:${CONFIG.email}`;
+  $(".js-mail-text", card).textContent = CONFIG.email;
+});
+
+/* ---------- Botón flotante de WhatsApp ---------- */
+(function waFloat() {
+  const btn = $(".wa-float");
+  if (!btn) return;
+  // Se presenta una vez con su etiqueta y luego queda compacto
+  setTimeout(() => { btn.classList.add("is-peek"); setTimeout(() => btn.classList.remove("is-peek"), 3200); }, 4000);
+  // Se oculta en la sección de contacto para no encimarse con el formulario
+  const contact = $("#contacto");
+  if (contact) new IntersectionObserver(([e]) => btn.classList.toggle("is-hidden", e.isIntersecting), { threshold: 0.25 }).observe(contact);
+})();
+
 /* ---------- Pantalla de carga ---------- */
 (function preloader() {
   const el = $("#preloader");
@@ -159,7 +177,7 @@ function hideScrollbars(frame) {
     $("#pfDesc").textContent = d.desc;
     $("#pfFeats").innerHTML = d.feats.map((f, i) => `<li style="--i:${i}">${f}</li>`).join("");
     $("#pfOpen").href = d.url;
-    $("#pfWant").dataset.service = d.service;
+    $("#pfWant").href = waLink(`¡Hola KODARA Labs! 👋 Vi la demo de ${d.title} y quiero algo así para mi negocio.`);
     if (animate) { info.classList.remove("is-swapping"); void info.offsetWidth; info.classList.add("is-swapping"); }
     if (started) load();
   };
@@ -173,11 +191,22 @@ function hideScrollbars(frame) {
 
   // Vista: ambos / escritorio / celular
   const views = $$(".pf__view");
+  const pill = $(".pf__views-pill");
+  const movePill = () => {
+    const a = $(".pf__view.is-active");
+    if (!a || !pill) return;
+    pill.style.width = a.offsetWidth + "px";
+    pill.style.transform = `translateX(${a.offsetLeft}px)`;
+  };
   const setView = (v) => {
     stage.dataset.view = v;
     views.forEach((b) => { const on = b.dataset.view === v; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
+    movePill();
     setTimeout(() => screens.forEach(fit), 720);
   };
+  addEventListener("resize", movePill);
+  document.fonts?.ready.then(movePill);
+  movePill();
   views.forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
   if (innerWidth < 600) setView("mobile");
 
@@ -213,23 +242,88 @@ function hideScrollbars(frame) {
   $$(".ring").forEach((r) => obs.observe(r));
 })();
 
-/* ---------- Banda de texto que se mueve con el scroll ---------- */
-(function band() {
-  const track = $("#bandTrack");
-  if (!track || reduceMotion) return;
-  const band = track.parentElement;
-  let ticking = false;
-  const update = () => {
-    const r = band.getBoundingClientRect();
-    if (r.bottom > 0 && r.top < innerHeight) {
-      const half = track.scrollWidth / 2;
-      const offset = ((innerHeight - r.top) * 0.45) % half;
-      track.style.transform = `translateX(${-offset}px)`;
-    }
-    ticking = false;
-  };
-  addEventListener("scroll", () => { if (!ticking) { requestAnimationFrame(update); ticking = true; } }, { passive: true });
-  update();
+/* ---------- Carruseles infinitos (tecnologías y banda de texto) ----------
+   Se mueven solos, se pausan al pasar el mouse, se pueden arrastrar
+   y aceleran con el scroll (data-scroll-boost). */
+(function marquees() {
+  const rows = $$("[data-marquee]");
+  if (!rows.length) return;
+  const slow = reduceMotion ? 0.35 : 1;
+  let scrollV = 0, lastY = scrollY;
+  addEventListener("scroll", () => {
+    const d = scrollY - lastY; lastY = scrollY;
+    scrollV = Math.max(-80, Math.min(80, scrollV + d * 0.5));
+  }, { passive: true });
+
+  const items = rows.map((row) => {
+    const track = row.firstElementChild;
+    const originals = [...track.children];
+    const m = { row, track, pos: 0, period: 0, fling: 0, skew: 0, cur: 0, hover: false, drag: null, visible: true,
+      dir: +row.dataset.dir || -1, speed: (+row.dataset.speed || 40) * slow, boost: row.hasAttribute("data-scroll-boost") };
+    m.build = () => {
+      [...track.children].slice(originals.length).forEach((c) => c.remove());
+      let guard = 0;
+      do {
+        originals.forEach((n) => { const c = n.cloneNode(true); c.setAttribute("aria-hidden", "true"); track.appendChild(c); });
+      } while (track.scrollWidth < row.clientWidth * 2 + 200 && ++guard < 12);
+      m.period = track.children[originals.length].offsetLeft - originals[0].offsetLeft;
+    };
+    m.build();
+
+    row.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") m.hover = true; });
+    row.addEventListener("pointerleave", () => { m.hover = false; });
+    row.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      m.drag = { x: e.clientX, pos: m.pos, lx: e.clientX, v: 0 };
+      row.setPointerCapture(e.pointerId);
+      row.classList.add("is-dragging");
+    });
+    row.addEventListener("pointermove", (e) => {
+      if (!m.drag) return;
+      m.pos = m.drag.pos + (e.clientX - m.drag.x);
+      m.drag.v = e.clientX - m.drag.lx; m.drag.lx = e.clientX;
+    });
+    const end = () => { if (!m.drag) return; m.fling = m.drag.v; m.drag = null; row.classList.remove("is-dragging"); };
+    row.addEventListener("pointerup", end);
+    row.addEventListener("pointercancel", end);
+    return m;
+  });
+
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    const m = items.find((it) => it.row === e.target);
+    if (m) m.visible = e.isIntersecting;
+  }), { rootMargin: "100px" });
+  items.forEach((m) => io.observe(m.row));
+
+  let rz;
+  const rebuild = () => { clearTimeout(rz); rz = setTimeout(() => items.forEach((m) => m.build()), 200); };
+  addEventListener("resize", rebuild);
+  document.fonts?.ready.then(() => items.forEach((m) => m.build()));
+
+  let last = performance.now();
+  (function tick(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    scrollV *= 0.9;
+    items.forEach((m) => {
+      if (!m.visible || !m.period) return;
+      m.cur += ((m.hover ? 0 : m.speed) - m.cur) * 0.06;
+      if (!m.drag) {
+        let v = m.cur * m.dir;
+        if (m.boost) v += m.dir * Math.abs(scrollV) * 7 * slow;
+        m.pos += v * dt + m.fling;
+        m.fling *= 0.92;
+      }
+      const W = m.period;
+      m.pos = ((m.pos % W) - W) % W;
+      let t = `translate3d(${m.pos.toFixed(2)}px,0,0)`;
+      if (m.boost && !reduceMotion) {
+        m.skew += (Math.max(-7, Math.min(7, -scrollV * 0.12)) - m.skew) * 0.12;
+        t += ` skewX(${m.skew.toFixed(2)}deg)`;
+      }
+      m.track.style.transform = t;
+    });
+    requestAnimationFrame(tick);
+  })(last);
 })();
 
 /* ---------- Tarjetas con inclinación 3D ---------- */

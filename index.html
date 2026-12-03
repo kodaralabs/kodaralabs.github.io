@@ -103,12 +103,33 @@
     </section>
 
     <!-- ============ MARQUEE ============ -->
-    <div class="marquee" aria-label="Tecnologías">
-      <div class="marquee__track">
-        <span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>TypeScript</span><span>React</span><span>Node.js</span><span>PHP</span><span>Laravel</span><span>Python</span><span>MySQL</span><span>PostgreSQL</span><span>Firebase</span><span>APIs REST</span><span>WordPress</span><span>Git</span>
-        <span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>TypeScript</span><span>React</span><span>Node.js</span><span>PHP</span><span>Laravel</span><span>Python</span><span>MySQL</span><span>PostgreSQL</span><span>Firebase</span><span>APIs REST</span><span>WordPress</span><span>Git</span>
+    <section class="tech" aria-label="Tecnologías que dominamos">
+      <p class="tech__title">Tecnologías que dominamos</p>
+      <div class="tech__row" data-marquee data-dir="-1" data-speed="38">
+        <div class="tech__track">
+          <span class="tchip"><i style="--c:#E34F26">H5</i>HTML5</span>
+          <span class="tchip"><i style="--c:#1572B6">C3</i>CSS3</span>
+          <span class="tchip"><i style="--c:#F7DF1E;--t:#1a1a1a">JS</i>JavaScript</span>
+          <span class="tchip"><i style="--c:#3178C6">TS</i>TypeScript</span>
+          <span class="tchip"><i style="--c:#61DAFB;--t:#0b2530">Re</i>React</span>
+          <span class="tchip"><i style="--c:#5FA04E">No</i>Node.js</span>
+          <span class="tchip"><i style="--c:#777BB4">Php</i>PHP</span>
+          <span class="tchip"><i style="--c:#FF2D20">La</i>Laravel</span>
+        </div>
       </div>
-    </div>
+      <div class="tech__row" data-marquee data-dir="1" data-speed="30">
+        <div class="tech__track">
+          <span class="tchip"><i style="--c:#3776AB">Py</i>Python</span>
+          <span class="tchip"><i style="--c:#4479A1">My</i>MySQL</span>
+          <span class="tchip"><i style="--c:#4169E1">Pg</i>PostgreSQL</span>
+          <span class="tchip"><i style="--c:#FFCA28;--t:#3a2600">Fb</i>Firebase</span>
+          <span class="tchip"><i style="--c:#21759B">Wp</i>WordPress</span>
+          <span class="tchip"><i style="--c:#F05032">Git</i>Git</span>
+          <span class="tchip"><i style="--c:#22D3EE;--t:#04222a">{ }</i>APIs REST</span>
+          <span class="tchip"><i style="--c:#A259FF">Fg</i>Figma</span>
+        </div>
+      </div>
+    </section>
 
     <!-- ============ STATS ============ -->
     <section class="stats container">
@@ -251,6 +272,7 @@
             <ul class="pf__feats" id="pfFeats"></ul>
 
             <div class="pf__views" role="group" aria-label="Vista de dispositivo">
+              <span class="pf__views-pill" aria-hidden="true"></span>
               <button class="pf__view is-active" data-view="both" aria-pressed="true">
                 <svg viewBox="0 0 24 24"><rect x="2" y="4" width="15" height="11" rx="1.5"/><rect x="15" y="9" width="7" height="12" rx="1.5"/></svg>Ambos
               </button>
@@ -262,9 +284,15 @@
               </button>
             </div>
 
-            <div class="pf__actions">
-              <a class="btn btn--primary" id="pfOpen" href="demos/restaurante.html" target="_blank" rel="noopener">Abrir demo completo <span aria-hidden="true">↗</span></a>
-              <a class="btn btn--ghost" id="pfWant" href="#contacto" data-service="Página web">Quiero uno así</a>
+            <div class="pf__actions pf__actions--cards">
+              <a class="pf-btn pf-btn--main" id="pfOpen" href="demos/restaurante.html" target="_blank" rel="noopener">
+                <span class="pf-btn__icon"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>
+                <span class="pf-btn__text"><small>Pruébala completa</small>Abrir demo</span>
+              </a>
+              <a class="pf-btn pf-btn--wa" id="pfWant" href="#contacto" target="_blank" rel="noopener">
+                <span class="pf-btn__icon"><svg viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.7a10.7 10.7 0 0 1-5.5-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.7 10.7 0 1 1 16 26.7Zm5.9-8c-.3-.2-1.9-1-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.7 14.7 0 0 0 5.7 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.2-.3-.3-.6-.4Z"/></svg></span>
+                <span class="pf-btn__text"><small>Cotiza por WhatsApp</small>Quiero uno así</span>
+              </a>
             </div>
           </div>
 
@@ -401,9 +429,15 @@
 
     <!-- ============ BANDA DE TEXTO ============ -->
     <div class="band" aria-hidden="true">
-      <div class="band__track" id="bandTrack">
-        <span>Páginas web</span><i>✦</i><span>Sistemas</span><i>✦</i><span>Invitaciones</span><i>✦</i><span>Software a la medida</span><i>✦</i>
-        <span>Páginas web</span><i>✦</i><span>Sistemas</span><i>✦</i><span>Invitaciones</span><i>✦</i><span>Software a la medida</span><i>✦</i>
+      <div class="band__row" data-marquee data-dir="-1" data-speed="70" data-scroll-boost>
+        <div class="band__track">
+          <span>Páginas web</span><i>✦</i><span>Sistemas</span><i>✦</i><span>Invitaciones</span><i>✦</i><span>Software a la medida</span><i>✦</i><span>Videos animados</span><i>✦</i>
+        </div>
+      </div>
+      <div class="band__row band__row--alt" data-marquee data-dir="1" data-speed="45" data-scroll-boost>
+        <div class="band__track">
+          <span>Diseño</span><i>●</i><span>Desarrollo</span><i>●</i><span>Animación</span><i>●</i><span>Soporte</span><i>●</i><span>Calidad</span><i>●</i>
+        </div>
       </div>
     </div>
 
@@ -681,11 +715,28 @@
           <span class="eyebrow">Hablemos</span>
           <h2>¿Listo para crecer <span class="gradient-text">en digital?</span></h2>
           <p>Cuéntanos tu idea y te respondemos con una propuesta gratuita. Sin compromiso.</p>
-          <ul class="contact__list">
-            <li><span>💬</span> <a href="#" class="js-wa">WhatsApp <span class="js-wa-num"></span></a></li>
-            <li><span>✉️</span> <a href="#" class="js-mail">Escríbenos por correo</a></li>
-            <li><span>📍</span> Atención en todo México y Latinoamérica</li>
-          </ul>
+          <div class="ccards">
+            <a href="#" class="ccard ccard--wa js-wa">
+              <span class="ccard__icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.7a10.7 10.7 0 0 1-5.5-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.7 10.7 0 1 1 16 26.7Zm5.9-8c-.3-.2-1.9-1-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.7 14.7 0 0 0 5.7 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.2-.3-.3-.6-.4Z"/></svg></span>
+              <span class="ccard__text"><small>WhatsApp directo</small><b class="js-wa-num"></b></span>
+              <span class="ccard__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </a>
+            <a href="#" class="ccard ccard--mail js-mail-card">
+              <span class="ccard__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
+              <span class="ccard__text"><small>Correo</small><b class="js-mail-text"></b></span>
+              <span class="ccard__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </a>
+            <div class="ccard-row">
+              <div class="ccard ccard--mini">
+                <span class="ccard__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                <span class="ccard__text"><small>Respuesta</small><b>En menos de 24 h</b></span>
+              </div>
+              <div class="ccard ccard--mini">
+                <span class="ccard__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+                <span class="ccard__text"><small>Cobertura</small><b>México y Latam</b></span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <form class="card form reveal" id="contactForm" novalidate>
@@ -756,6 +807,7 @@
   </footer>
 
   <a href="#" class="wa-float js-wa" aria-label="Escríbenos por WhatsApp">
+    <span class="wa-float__label">¿Hablamos? <b>Escríbenos</b></span>
     <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.7a10.7 10.7 0 0 1-5.5-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.7 10.7 0 1 1 16 26.7Zm5.9-8c-.3-.2-1.9-1-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.7 14.7 0 0 0 5.7 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.2-.3-.3-.6-.4Z"/></svg>
   </a>
 
