@@ -47,19 +47,26 @@ const progress = $(".scroll-progress");
 const timeline = $("#timeline");
 const timelineFill = $("#timelineFill");
 let ticking = false;
+// Medidas en caché: se toman dentro de ResizeObserver (el diseño ya está calculado),
+// así el scroll nunca obliga al navegador a recalcular el diseño.
+let docH = 0, vh = innerHeight, tlTop = 0, tlH = 0;
 function onScroll() {
-  const max = document.documentElement.scrollHeight - innerHeight;
-  progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-  nav.classList.toggle("is-scrolled", scrollY > 20);
-  if (timeline) {
-    const r = timeline.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (innerHeight * 0.8 - r.top) / (r.height + innerHeight * 0.3)));
+  const y = scrollY, max = docH - vh;
+  progress.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+  nav.classList.toggle("is-scrolled", y > 20);
+  if (timeline && tlH) {
+    const top = tlTop - y;
+    const p = Math.min(1, Math.max(0, (vh * 0.8 - top) / (tlH + vh * 0.3)));
     timelineFill.style.transform = `scaleX(${p})`;
   }
   ticking = false;
 }
+new ResizeObserver(() => {
+  docH = document.documentElement.scrollHeight; vh = innerHeight;
+  if (timeline) { const r = timeline.getBoundingClientRect(); tlTop = r.top + scrollY; tlH = r.height; }
+  onScroll();
+}).observe(document.body);
 addEventListener("scroll", () => { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } }, { passive: true });
-onScroll();
 
 // Enlace activo según la sección visible
 const sections = $$("main section[id]");
@@ -166,50 +173,64 @@ $$(".count").forEach((el) => countObserver.observe(el));
   const canvas = $("#particles");
   if (!canvas || reduceMotion) return;
   const ctx = canvas.getContext("2d");
-  let w, h, pts, dpr;
+  let w = 0, h = 0, pts = [], dpr = 1;
   const mouse = { x: -9999, y: -9999 };
-  const resize = () => {
-    dpr = Math.min(2, devicePixelRatio || 1);
-    w = canvas.clientWidth; h = canvas.clientHeight;
+  const small = matchMedia("(max-width: 700px)").matches;
+  const LINK = small ? 110 : 130, LINK2 = LINK * LINK;
+  // Tamaño desde ResizeObserver: no obliga a recalcular el diseño
+  new ResizeObserver(([e]) => {
+    w = e.contentRect.width; h = e.contentRect.height;
+    dpr = Math.min(small ? 1.5 : 2, devicePixelRatio || 1);
     canvas.width = w * dpr; canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.min(90, Math.floor((w * h) / 16000));
+    const count = Math.min(small ? 30 : 70, Math.floor((w * h) / 16000));
     pts = Array.from({ length: count }, () => ({
       x: Math.random() * w, y: Math.random() * h,
       vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
       r: Math.random() * 1.6 + 0.6,
     }));
-  };
+  }).observe(canvas);
   const hero = canvas.parentElement;
-  hero.addEventListener("pointermove", (e) => { const r = canvas.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
-  hero.addEventListener("pointerleave", () => { mouse.x = mouse.y = -9999; });
-  let visible = true;
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) requestAnimationFrame(draw); }).observe(hero);
+  if (matchMedia("(hover: hover)").matches) {
+    hero.addEventListener("pointermove", (e) => { mouse.x = e.offsetX; mouse.y = e.offsetY; });
+    hero.addEventListener("pointerleave", () => { mouse.x = mouse.y = -9999; });
+  }
+  let visible = true, running = false;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !running) { running = true; requestAnimationFrame(draw); } }).observe(hero);
+  const buckets = [[], [], [], []]; // líneas agrupadas por opacidad: 4 trazos por cuadro
   function draw() {
-    if (!visible) return;
+    if (!visible || document.hidden) { running = false; return; }
     ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(180, 190, 255, .7)";
+    ctx.beginPath();
     for (const p of pts) {
       p.x += p.vx; p.y += p.vy;
       if (p.x < 0 || p.x > w) p.vx *= -1;
       if (p.y < 0 || p.y > h) p.vy *= -1;
       const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
       if (d < 120) { p.x += dx / d; p.y += dy / d; }
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(180, 190, 255, .7)"; ctx.fill();
+      ctx.moveTo(p.x + p.r, p.y); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
     }
+    ctx.fill();
+    buckets.forEach((b) => (b.length = 0));
     for (let i = 0; i < pts.length; i++) {
+      const a = pts[i];
       for (let j = i + 1; j < pts.length; j++) {
-        const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < 130) {
-          ctx.strokeStyle = `rgba(124, 92, 255, ${0.28 * (1 - d / 130)})`;
-          ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        }
+        const b = pts[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+        if (d2 < LINK2) buckets[Math.min(3, Math.floor((d2 / LINK2) * 4))].push(a.x, a.y, b.x, b.y);
       }
     }
+    ctx.lineWidth = 1;
+    buckets.forEach((b, k) => {
+      if (!b.length) return;
+      ctx.strokeStyle = `rgba(124, 92, 255, ${(0.26 * (1 - k / 4)).toFixed(3)})`;
+      ctx.beginPath();
+      for (let i = 0; i < b.length; i += 4) { ctx.moveTo(b[i], b[i + 1]); ctx.lineTo(b[i + 2], b[i + 3]); }
+      ctx.stroke();
+    });
     requestAnimationFrame(draw);
   }
-  addEventListener("resize", resize);
-  resize();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && visible && !running) { running = true; requestAnimationFrame(draw); } });
 })();
 
 /* ---------- Brillo del cursor + spotlight en tarjetas ---------- */

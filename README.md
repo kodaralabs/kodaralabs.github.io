@@ -25,6 +25,14 @@ redes-sociales/            Imágenes publicitarias (PNG) y plantillas editables 
 .nojekyll                  Le indica a GitHub Pages que publique los archivos tal cual
 ```
 
+## Si editas estilos o scripts (importante)
+
+Para que la página cargue rápido (PageSpeed en verde), el CSS va incrustado dentro de `index.html` y los scripts se unen en `js/app.js`. Edita siempre los archivos originales (`css/*.css`, `js/main.js`, `js/pro.js`, `js/chatbot.js`) y luego ejecuta en Git Bash, desde la carpeta del proyecto:
+
+```bash
+bash herramientas/construir.sh
+```
+
 ## Videos publicitarios
 
 Abre `videos/index.html` en Chrome o Edge, elige el video y el formato (vertical 9:16 o cuadrado 1:1) y presiona **Descargar video**. La grabación tarda lo mismo que el video (unos 15 s); deja la pestaña abierta y visible mientras graba.

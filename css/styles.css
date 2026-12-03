@@ -244,7 +244,7 @@ p { margin: 0 0 1em; }
 .why__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .mini { padding: 26px; }
 .mini span { font-size: 28px; display: block; margin-bottom: 12px; }
-.mini h4 { font-size: 18px; }
+.mini h3 { font-size: 18px; }
 .mini p { color: var(--muted); font-size: 14.5px; margin: 0; }
 
 /* ---------- Plans ---------- */

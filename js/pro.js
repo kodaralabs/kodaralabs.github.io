@@ -195,12 +195,18 @@ $$(".js-mail-card").forEach((card) => {
     });
   };
 
+  // Posiciones de las pestañas medidas en ResizeObserver (sin recalcular el diseño a la fuerza)
+  let tabBox = new Map();
   const moveGlider = () => {
-    const active = $(".pf-tab.is-active");
-    if (!active || !glider) return;
-    glider.style.width = active.offsetWidth + "px";
-    glider.style.transform = `translateX(${active.offsetLeft}px)`;
+    const active = $(".pf-tab.is-active"), b = active && tabBox.get(active);
+    if (!b || !glider) return;
+    glider.style.width = b.w + "px";
+    glider.style.transform = `translateX(${b.x}px)`;
   };
+  if (glider) new ResizeObserver(() => {
+    tabBox = new Map(tabs.map((t) => [t, { x: t.offsetLeft, w: t.offsetWidth }]));
+    moveGlider();
+  }).observe($(".pf-tabs"));
 
   const render = (key, animate = true) => {
     current = key;
@@ -225,21 +231,22 @@ $$(".js-mail-card").forEach((card) => {
   // Vista: ambos / escritorio / celular
   const views = $$(".pf__view");
   const pill = $(".pf__views-pill");
+  let viewBox = new Map();
   const movePill = () => {
-    const a = $(".pf__view.is-active");
-    if (!a || !pill) return;
-    pill.style.width = a.offsetWidth + "px";
-    pill.style.transform = `translateX(${a.offsetLeft}px)`;
+    const a = $(".pf__view.is-active"), b = a && viewBox.get(a);
+    if (!b || !pill) return;
+    pill.style.width = b.w + "px";
+    pill.style.transform = `translateX(${b.x}px)`;
   };
   const setView = (v) => {
     stage.dataset.view = v;
     views.forEach((b) => { const on = b.dataset.view === v; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
-    movePill();
-    setTimeout(() => screens.forEach(fit), 720);
+    movePill(); // las pantallas se reajustan solas con su ResizeObserver
   };
-  addEventListener("resize", movePill);
-  document.fonts?.ready.then(movePill);
-  movePill();
+  if (pill) new ResizeObserver(() => {
+    viewBox = new Map(views.map((b) => [b, { x: b.offsetLeft, w: b.offsetWidth }]));
+    movePill();
+  }).observe($(".pf__views"));
   views.forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
   if (innerWidth < 600) setView("mobile");
 
@@ -249,10 +256,7 @@ $$(".js-mail-card").forEach((card) => {
     started = true; load(); obs.disconnect();
   }, { rootMargin: "400px" }).observe(stage);
 
-  addEventListener("resize", moveGlider);
-  document.fonts?.ready.then(moveGlider);
   render("restaurante", false);
-  moveGlider();
   $("#pfOpen").dataset.cursor = "Abrir";
 })();
 
@@ -293,15 +297,21 @@ $$(".js-mail-card").forEach((card) => {
     const originals = [...track.children];
     const m = { row, track, pos: 0, period: 0, fling: 0, skew: 0, cur: 0, hover: false, drag: null, visible: true,
       dir: +row.dataset.dir || -1, speed: (+row.dataset.speed || 40) * slow, boost: row.hasAttribute("data-scroll-boost") };
-    m.build = () => {
-      [...track.children].slice(originals.length).forEach((c) => c.remove());
-      let guard = 0;
-      do {
+    // Medidas dentro de ResizeObserver: el diseño ya está calculado y no se fuerza otro.
+    // El carril contiene k copias iguales; periodo de una copia = (ancho + separación) / k.
+    let gap = -1;
+    const ro = new ResizeObserver(() => {
+      if (gap < 0) gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      const k = track.children.length / originals.length;
+      const period = (track.scrollWidth + gap) / k;
+      if (!period) return;
+      m.period = period;
+      const need = Math.min(12, Math.ceil((row.clientWidth * 2 + 200) / period));
+      for (let i = k; i < need; i++) {
         originals.forEach((n) => { const c = n.cloneNode(true); c.setAttribute("aria-hidden", "true"); track.appendChild(c); });
-      } while (track.scrollWidth < row.clientWidth * 2 + 200 && ++guard < 12);
-      m.period = track.children[originals.length].offsetLeft - originals[0].offsetLeft;
-    };
-    m.build();
+      }
+    });
+    ro.observe(track); ro.observe(row);
 
     row.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") m.hover = true; });
     row.addEventListener("pointerleave", () => { m.hover = false; });
@@ -327,11 +337,6 @@ $$(".js-mail-card").forEach((card) => {
     if (m) m.visible = e.isIntersecting;
   }), { rootMargin: "100px" });
   items.forEach((m) => io.observe(m.row));
-
-  let rz;
-  const rebuild = () => { clearTimeout(rz); rz = setTimeout(() => items.forEach((m) => m.build()), 200); };
-  addEventListener("resize", rebuild);
-  document.fonts?.ready.then(() => items.forEach((m) => m.build()));
 
   let last = performance.now();
   (function tick(now) {
