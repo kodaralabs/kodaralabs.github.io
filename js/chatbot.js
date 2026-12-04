@@ -191,14 +191,14 @@
       const html = `<div class="kodi__card"><b>Tu solicitud</b>${filas.map(([k, v]) => `<div><span>${k}</span><em>${esc(v)}</em></div>`).join("")}</div>`;
       const text = `¡Hola KODARA Labs! 👋 Soy ${lead.nombre}.\n\n` + filas.map(([k, v]) => `*${k}:* ${v}`).join("\n") + "\n\n(Enviado desde el asistente de su sitio web)";
       say([`Gracias, <b>${esc(lead.nombre)}</b>. Este es el resumen:`, html,
-           "Envíalo por WhatsApp y te respondemos con una <b>propuesta gratuita</b> en menos de 24 h. 🚀"], [
+           "Envíalo por WhatsApp: te respondemos en menos de 24 h para agendar una <b>reunión sin costo</b> y darte tu propuesta. 🚀"], [
         { label: `<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="${WA_PATH}"/></svg> Enviar por WhatsApp`, href: waLink(text), external: true, wa: true },
         { label: "↺ Empezar de nuevo", go: flow.inicio },
       ]);
     },
     precios() {
       say(["Cada proyecto se cotiza a la medida, así pagas solo por lo que necesitas 💡.",
-           "La cotización es <b>gratis y sin compromiso</b>. ¿Qué te gustaría cotizar?"], MENU().slice(0, 5));
+           "Primero nos reunimos contigo <b>sin costo</b> para escuchar tu idea y con base en eso te damos el precio. ¿Qué te gustaría cotizar?"], MENU().slice(0, 5));
     },
     tiempos() {
       say(["⏱️ Una invitación o landing page puede estar lista en pocos días.",
