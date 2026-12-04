@@ -3,7 +3,7 @@
 # KODARA Labs · Construir la versión optimizada del sitio
 #
 # Qué hace (para que PageSpeed salga en verde):
-#   1. Une css/fonts.css + styles.css + pro.css + chatbot.css,
+#   1. Une css/fonts.css + styles.css + chatbot.css,
 #      los minifica y los incrusta en index.html (sin peticiones
 #      que bloqueen el primer dibujo de la página).
 #   2. Une js/main.js + pro.js en js/app.js (el chatbot se carga después)
@@ -17,7 +17,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # 1) CSS minificado (quita comentarios y espacios sobrantes)
-css=$(cat css/fonts.css css/styles.css css/pro.css css/chatbot.css \
+css=$(cat css/fonts.css css/styles.css css/chatbot.css \
   | perl -0777 -pe 's{/\*.*?\*/}{}gs; s/\s+/ /g; s/\s*([{};,>])\s*/$1/g; s/;}/}/g; s/^\s+|\s+$//g')
 
 CSS="$css" perl -0777 -i -pe '

@@ -6,23 +6,10 @@
    Usa CONFIG y waLink definidos en main.js
    ========================================================= */
 (function kodi() {
-  const NUM = CONFIG.whatsapp;
-  const store = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
-                  set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } } };
-
-  /* ---------- Estructura ---------- */
+  /* ---------- Estructura (se abre desde el botón flotante: ver js/pro.js) ---------- */
   const root = document.createElement("div");
   root.className = "kodi";
   root.innerHTML = `
-    <button class="kodi__launcher" type="button" aria-label="Abrir chat con el asistente" aria-expanded="false" aria-controls="kodiPanel">
-      <svg class="kodi__launcher-logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#kdr-logo"/></svg>
-      <svg class="kodi__launcher-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-      <span class="kodi__dot" aria-hidden="true">1</span>
-    </button>
-    <div class="kodi__nudge" role="status">
-      <button type="button" class="kodi__nudge-x" aria-label="Cerrar aviso">×</button>
-      <b>¿Te ayudo a cotizar? 👋</b><span>Respondo al instante</span>
-    </div>
     <section class="kodi__panel" id="kodiPanel" role="dialog" aria-label="Asistente de KODARA Labs" aria-modal="false">
       <header class="kodi__head">
         <div class="kodi__avatar"><svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><use href="#kdr-logo"/></svg><i></i></div>
@@ -43,8 +30,7 @@
   document.body.appendChild(root);
 
   const $k = (s) => root.querySelector(s);
-  const launcher = $k(".kodi__launcher"), panel = $k(".kodi__panel"), log = $k(".kodi__log"),
-        chipsBox = $k(".kodi__chips"), form = $k(".kodi__form"), input = $k(".kodi__input"), nudge = $k(".kodi__nudge");
+  const log = $k(".kodi__log"), chipsBox = $k(".kodi__chips"), form = $k(".kodi__form"), input = $k(".kodi__input");
 
   /* ---------- Estado de la conversación ---------- */
   let lead = {};          // datos que vamos juntando: servicio, detalles, nombre
@@ -101,10 +87,9 @@
   /* ---------- Flujos ---------- */
   const MENU = () => [
     { label: "💻 Página web", go: () => flow.web() },
-    { label: "📊 Sistema", go: () => flow.sistema() },
     { label: "💌 Invitación", go: () => flow.invitacion() },
+    { label: "🏢 Para mi empresa", go: () => flow.empresa() },
     { label: "🎬 Video animado", go: () => flow.video() },
-    { label: "⚙️ Software a la medida", go: () => flow.software() },
     { label: "💰 Precios", go: () => flow.precios() },
     { label: "👀 Ver ejemplos", go: () => flow.ejemplos() },
     { label: "💬 Hablar con alguien", go: () => flow.asesor() },
@@ -125,6 +110,7 @@
         ["🍽️ Restaurante", "🛍️ Tienda / productos", "🩺 Servicios profesionales", "🏢 Empresa", "✨ Otro"].map((v) =>
           pick("negocio", v, () => say(["¿Qué te gustaría que tuviera?"], [
             pick("tipo", "🎯 Una página de presentación", flow.tiempo),
+            pick("tipo", "📲 Menú digital y pedidos por WhatsApp", flow.tiempo),
             pick("tipo", "🛒 Tienda en línea", flow.tiempo),
             pick("tipo", "📅 Reservas o citas", flow.tiempo),
             pick("tipo", "🤔 Aún no sé", flow.tiempo),
@@ -139,6 +125,17 @@
         pick("detalle", "📅 Citas y agenda", flow.usuarios),
         pick("detalle", "🧮 Facturación (SAT · CFDI)", flow.usuarios),
         pick("detalle", "✨ Otra cosa", flow.usuarios),
+      ]);
+    },
+    empresa() {
+      lead.servicio = "Proyecto para empresa";
+      say(["Trabajamos con empresas que necesitan orden y crecer con tecnología 🏢.", "¿Qué necesita tu empresa?"], [
+        pick("detalle", "📊 Sistema web o ERP", flow.usuarios),
+        pick("detalle", "🧮 Facturación SAT · CFDI", flow.usuarios),
+        pick("detalle", "☁️ Nube AWS y seguridad", flow.tiempo),
+        pick("detalle", "🔷 Desarrollo en NetSuite", flow.tiempo),
+        pick("detalle", "🔗 Integraciones o automatización", flow.tiempo),
+        { label: "✨ Otra cosa", go: () => { awaiting = "detalleLibre"; say(["Cuéntame en una frase qué te gustaría resolver."], [], "Ej. Conectar mi tienda con mi ERP…"); } },
       ]);
     },
     usuarios() {
@@ -210,8 +207,9 @@
     },
     ejemplos() {
       say(["¡Claro! Aquí puedes ver nuestro trabajo 👇"], [
-        { label: "🖥️ Demos en vivo", href: "#portafolio", close: true },
-        { label: "⭐ Trabajos reales", href: "#trabajos", close: true },
+        { label: "🏪 Páginas y tiendas", href: "#negocios", close: true },
+        { label: "💌 Invitaciones", href: "#invitaciones", close: true },
+        { label: "🏢 Sistemas para empresas", href: "#empresas", close: true },
         { label: "🎬 Videos animados", href: "#videos", close: true },
         { label: "↩️ Volver al menú", go: () => say(["¿Qué necesitas?"], MENU()) },
       ]);
@@ -264,26 +262,25 @@
   }
 
   /* ---------- Abrir / cerrar ---------- */
+  // Avisa al botón flotante (js/pro.js) para que muestre el ícono correcto
+  const notify = (isOpen) => document.dispatchEvent(new CustomEvent("kodi", { detail: isOpen }));
   function open() {
-    root.classList.add("is-open"); launcher.setAttribute("aria-expanded", "true");
-    nudge.classList.remove("is-show"); store.set("kodi-seen", "1");
+    root.classList.add("is-open");
     if (!started) { started = true; flow.inicio(); }
+    notify(true);
     setTimeout(() => input.focus({ preventScroll: true }), 300);
   }
-  function close() { root.classList.remove("is-open"); launcher.setAttribute("aria-expanded", "false"); }
+  function close() {
+    root.classList.remove("is-open");
+    notify(false);
+    const fabBtn = document.querySelector(".fab__btn");
+    if (fabBtn) fabBtn.focus({ preventScroll: true });
+  }
 
-  launcher.addEventListener("click", () => (root.classList.contains("is-open") ? close() : open()));
   $k(".kodi__close").addEventListener("click", close);
   $k(".kodi__restart").addEventListener("click", () => { log.innerHTML = ""; awaiting = null; flow.inicio(); });
   form.addEventListener("submit", (e) => { e.preventDefault(); handleText(input.value); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && root.classList.contains("is-open")) close(); });
-  nudge.addEventListener("click", (e) => { if (e.target.closest(".kodi__nudge-x")) { nudge.classList.remove("is-show"); store.set("kodi-seen", "1"); } else open(); });
-
-  // Aviso amable una sola vez por visita
-  if (!store.get("kodi-seen")) setTimeout(() => { if (!root.classList.contains("is-open")) nudge.classList.add("is-show"); }, 9000);
-
-  // Abrir el chat desde cualquier enlace con data-kodi
-  document.addEventListener("click", (e) => { const a = e.target.closest("[data-kodi]"); if (a) { e.preventDefault(); open(); } });
 
   const WA_PATH = "M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.7a10.7 10.7 0 0 1-5.5-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.7 10.7 0 1 1 16 26.7Zm5.9-8c-.3-.2-1.9-1-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.7 14.7 0 0 0 5.7 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.2-.3-.3-.6-.4Z";
   window.Kodi = { open, close };

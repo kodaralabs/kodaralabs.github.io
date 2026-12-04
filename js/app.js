@@ -2,237 +2,98 @@
 ;
 const CONFIG = {
 whatsapp: "525653491725",
-email: "", // ej. "contacto@tudominio.com" (vacío = se ocultan los enlaces de correo)
-mensajeWhatsApp: "¡Hola KODARA Labs! Me interesa cotizar un proyecto.",
+email: "",
+mensajeWhatsApp: "¡Hola KODARA Labs! Me gustaría cotizar un proyecto.",
 };
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const waLink = (text) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`;
-$$(".js-wa").forEach((a) => { a.href = waLink(CONFIG.mensajeWhatsApp); a.target = "_blank"; a.rel = "noopener"; });
-$$(".js-mail").forEach((a) => {
-if (!CONFIG.email) { (a.closest("li") || a).remove(); return; }
-a.href = `mailto:${CONFIG.email}`; a.textContent = CONFIG.email;
+const waLink = (text) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text || CONFIG.mensajeWhatsApp)}`;
+const newTab = (a) => { a.target = "_blank"; a.rel = "noopener"; };
+(function contact() {
+$$("[data-wa]").forEach((a) => { a.href = waLink(a.dataset.wa); newTab(a); });
+const n = CONFIG.whatsapp;
+const pretty = `+${n.slice(0, 2)} ${n.slice(2, 4)} ${n.slice(4, 8)} ${n.slice(8)}`;
+$$(".js-wa-num").forEach((el) => (el.textContent = pretty));
+$$("[data-email]").forEach((a) => {
+if (!CONFIG.email) { a.remove(); return; }
+a.href = `mailto:${CONFIG.email}`;
+const text = $(".js-mail-text", a);
+if (text) text.textContent = CONFIG.email;
 });
 $("#year").textContent = new Date().getFullYear();
-const nav = $("#nav");
-const navToggle = $("#navToggle");
-const navLinks = $("#navLinks");
-const closeMenu = () => { navLinks.classList.remove("is-open"); nav.classList.remove("menu-open"); navToggle.setAttribute("aria-expanded", "false"); };
-navToggle.addEventListener("click", () => {
-const open = navLinks.classList.toggle("is-open");
+})();
+(function navigation() {
+const nav = $("#nav"), toggle = $("#navToggle"), links = $("#navLinks");
+const setMenu = (open) => {
+links.classList.toggle("is-open", open);
 nav.classList.toggle("menu-open", open);
-navToggle.setAttribute("aria-expanded", String(open));
+toggle.setAttribute("aria-expanded", String(open));
+toggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+};
+toggle.addEventListener("click", () => setMenu(!links.classList.contains("is-open")));
+$$("a", links).forEach((a) => a.addEventListener("click", () => setMenu(false)));
+document.addEventListener("keydown", (e) => {
+if (e.key === "Escape" && links.classList.contains("is-open")) { setMenu(false); toggle.focus(); }
 });
-$$("a", navLinks).forEach((a) => a.addEventListener("click", closeMenu));
-$$("[data-service]").forEach((a) => a.addEventListener("click", () => {
-const sel = $("#fService");
-const opt = [...sel.options].find((o) => o.value === a.dataset.service);
-if (opt) sel.value = opt.value;
-}));
-const progress = $(".scroll-progress");
+let ticking = false;
+const onScroll = () => { nav.classList.toggle("is-scrolled", scrollY > 16); ticking = false; };
+addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+const byId = new Map($$('.nav__links a[href^="#"]:not(.btn)').map((a) => [a.getAttribute("href").slice(1), a]));
+const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+if (!e.isIntersecting) return;
+byId.forEach((a) => a.classList.remove("is-active"));
+const a = byId.get(e.target.id);
+if (a) a.classList.add("is-active");
+}), { rootMargin: "-45% 0px -50% 0px" });
+$$("main section[id]").forEach((s) => io.observe(s));
+})();
+(function reveal() {
+const els = $$(".reveal");
+if (reduceMotion) { els.forEach((el) => el.classList.add("is-visible")); return; }
+const io = new IntersectionObserver((entries) => {
+let i = 0;
+entries.forEach((e) => {
+if (!e.isIntersecting) return;
+const el = e.target, delay = Math.min(i++ * 60, 240);
+if (delay) {
+el.style.transitionDelay = delay + "ms";
+setTimeout(() => (el.style.transitionDelay = ""), delay + 700);
+}
+el.classList.add("is-visible");
+io.unobserve(el);
+});
+}, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+els.forEach((el) => io.observe(el));
 const timeline = $("#timeline");
-const timelineFill = $("#timelineFill");
-let ticking = false, docH = 0;
-new ResizeObserver(([e]) => { docH = e.contentRect.height; }).observe(document.documentElement);
-function onScroll() {
-const y = scrollY, max = docH - innerHeight;
-progress.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
-nav.classList.toggle("is-scrolled", y > 20);
-ticking = false;
-}
-addEventListener("scroll", () => { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } }, { passive: true });
-if (timeline) {
-new IntersectionObserver(([e], o) => { if (e.isIntersecting) { timeline.classList.add("is-filled"); o.disconnect(); } }, { threshold: 0.3 }).observe(timeline);
-}
-const sections = $$("main section[id]");
-const linkFor = (id) => $(`.nav__links a[href="#${id}"]:not(.btn)`);
-const activeObserver = new IntersectionObserver((entries) => {
-entries.forEach((e) => {
-if (!e.isIntersecting) return;
-$$(".nav__links a").forEach((a) => a.classList.remove("is-active"));
-const link = linkFor(e.target.id);
-if (link) link.classList.add("is-active");
-});
-}, { rootMargin: "-45% 0px -50% 0px" });
-sections.forEach((s) => activeObserver.observe(s));
-const revealObserver = new IntersectionObserver((entries) => {
-entries.forEach((e) => {
-if (!e.isIntersecting) return;
-const siblings = $$(".reveal", e.target.parentElement);
-const delay = Math.max(0, siblings.indexOf(e.target)) * 90;
-setTimeout(() => e.target.classList.add("is-visible"), Math.min(delay, 450));
-revealObserver.unobserve(e.target);
-});
-}, { threshold: 0.12 });
-$$(".reveal").forEach((el) => revealObserver.observe(el));
-const countObserver = new IntersectionObserver((entries) => {
-entries.forEach((e) => {
-if (!e.isIntersecting) return;
-const el = e.target, to = +el.dataset.to, dur = 1600, t0 = performance.now();
-const step = (t) => {
-const k = Math.min(1, (t - t0) / dur);
-el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
-if (k < 1) requestAnimationFrame(step);
-};
-reduceMotion ? (el.textContent = to) : requestAnimationFrame(step);
-countObserver.unobserve(el);
-});
-}, { threshold: 0.6 });
-$$(".count").forEach((el) => countObserver.observe(el));
-(function typed() {
-const el = $("#typed");
-const words = ["páginas web", "sistemas web", "invitaciones digitales", "software a la medida"];
-if (reduceMotion) return;
-let w = 0, i = words[0].length, deleting = true;
-const tick = () => {
-const word = words[w];
-el.textContent = word.slice(0, i);
-if (deleting) {
-i--;
-if (i < 0) { deleting = false; w = (w + 1) % words.length; i = 0; }
-setTimeout(tick, 45);
-} else {
-i++;
-if (i > words[w].length) { deleting = true; i = words[w].length; setTimeout(tick, 2200); return; }
-setTimeout(tick, 85);
-}
-};
-setTimeout(tick, 2600);
+if (timeline) new IntersectionObserver(([e], o) => {
+if (e.isIntersecting) { timeline.classList.add("is-filled"); o.disconnect(); }
+}, { threshold: 0.4 }).observe(timeline);
 })();
-(function codeTyping() {
-const el = $("#codeType");
-const src = [
-["c", "// Tu proyecto, a la medida ✨"],
-["k", "const "], ["p", "proyecto"], ["", " = "], ["k", "await "], ["f", "kodara"], ["", ".crear({\n"],
-["", "  tipo: "], ["s", "'sistema web'"], ["", ",\n"],
-["", "  diseño: "], ["s", "'moderno'"], ["", ",\n"],
-["", "  responsivo: "], ["n", "true"], ["", ",\n"],
-["", "  experiencia: "], ["n", "9"], ["", " + "], ["s", "' años'"], ["", ",\n"],
-["", "  soporte: "], ["s", "'cercano'"], ["", "\n});\n\n"],
-["p", "proyecto"], ["", "."], ["f", "lanzar"], ["", "();\n"],
-["c", "// 🚀 ¡Listo para crecer!"],
-];
-const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-const render = (n) => {
-let left = n, html = "";
-for (const [cls, txt] of src) {
-if (left <= 0) break;
-const part = txt.slice(0, left); left -= txt.length;
-const body = esc(cls === "c" && part === txt ? txt + "\n" : part);
-html += cls ? `<span class="${cls}">${body}</span>` : body;
-}
-return html;
-};
-const total = src.reduce((a, [, t]) => a + t.length, 0);
-if (reduceMotion) { el.innerHTML = render(total); return; }
-let n = 0;
-const loop = () => {
-n++;
-el.innerHTML = render(n) + '<span class="cursor"></span>';
-if (n < total) setTimeout(loop, 28 + Math.random() * 40);
-else setTimeout(() => { n = 0; loop(); }, 4500);
-};
-setTimeout(loop, 800);
+(function contactForm() {
+const form = $("#contactForm");
+if (!form) return;
+const note = $("#formNote"), f = form.elements;
+form.addEventListener("submit", (e) => {
+e.preventDefault();
+let first = null;
+["nombre", "mensaje"].forEach((name) => {
+const field = f[name], bad = !field.value.trim();
+field.closest(".field").classList.toggle("has-error", bad);
+field.setAttribute("aria-invalid", String(bad));
+if (bad && !first) first = field;
+});
+if (first) { note.textContent = "Escribe tu nombre y cuéntanos tu idea para continuar."; first.focus(); return; }
+const text = `¡Hola KODARA Labs! 👋\n\n*Nombre:* ${f.nombre.value.trim()}\n*Servicio:* ${f.servicio.value}\n*Idea:* ${f.mensaje.value.trim()}`;
+window.open(waLink(text), "_blank", "noopener");
+note.textContent = "¡Listo! Abrimos WhatsApp con tu mensaje.";
+form.reset();
+});
 })();
-(function particles() {
-const canvas = $("#particles");
-if (!canvas || reduceMotion) return;
-const ctx = canvas.getContext("2d");
-let w = 0, h = 0, pts = [], dpr = 1;
-const mouse = { x: -9999, y: -9999 };
-const small = matchMedia("(max-width: 700px)").matches;
-const LINK = small ? 110 : 130, LINK2 = LINK * LINK;
-new ResizeObserver(([e]) => {
-w = e.contentRect.width; h = e.contentRect.height;
-dpr = Math.min(small ? 1.5 : 2, devicePixelRatio || 1);
-canvas.width = w * dpr; canvas.height = h * dpr;
-ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-const count = Math.min(small ? 30 : 70, Math.floor((w * h) / 16000));
-pts = Array.from({ length: count }, () => ({
-x: Math.random() * w, y: Math.random() * h,
-vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
-r: Math.random() * 1.6 + 0.6,
-}));
-}).observe(canvas);
-const hero = canvas.parentElement;
-if (matchMedia("(hover: hover)").matches) {
-hero.addEventListener("pointermove", (e) => { mouse.x = e.offsetX; mouse.y = e.offsetY; });
-hero.addEventListener("pointerleave", () => { mouse.x = mouse.y = -9999; });
-}
-let visible = true, running = false;
-new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !running) { running = true; requestAnimationFrame(draw); } }).observe(hero);
-const buckets = [[], [], [], []]; // líneas agrupadas por opacidad: 4 trazos por cuadro
-function draw() {
-if (!visible || document.hidden) { running = false; return; }
-ctx.clearRect(0, 0, w, h);
-ctx.fillStyle = "rgba(180, 190, 255, .7)";
-ctx.beginPath();
-for (const p of pts) {
-p.x += p.vx; p.y += p.vy;
-if (p.x < 0 || p.x > w) p.vx *= -1;
-if (p.y < 0 || p.y > h) p.vy *= -1;
-const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
-if (d < 120) { p.x += dx / d; p.y += dy / d; }
-ctx.moveTo(p.x + p.r, p.y); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-}
-ctx.fill();
-buckets.forEach((b) => (b.length = 0));
-for (let i = 0; i < pts.length; i++) {
-const a = pts[i];
-for (let j = i + 1; j < pts.length; j++) {
-const b = pts[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
-if (d2 < LINK2) buckets[Math.min(3, Math.floor((d2 / LINK2) * 4))].push(a.x, a.y, b.x, b.y);
-}
-}
-ctx.lineWidth = 1;
-buckets.forEach((b, k) => {
-if (!b.length) return;
-ctx.strokeStyle = `rgba(124, 92, 255, ${(0.26 * (1 - k / 4)).toFixed(3)})`;
-ctx.beginPath();
-for (let i = 0; i < b.length; i += 4) { ctx.moveTo(b[i], b[i + 1]); ctx.lineTo(b[i + 2], b[i + 3]); }
-ctx.stroke();
-});
-requestAnimationFrame(draw);
-}
-document.addEventListener("visibilitychange", () => { if (!document.hidden && visible && !running) { running = true; requestAnimationFrame(draw); } });
-})();
-const glow = $(".cursor-glow");
-addEventListener("pointermove", (e) => {
-if (glow) { glow.style.left = e.clientX + "px"; glow.style.top = e.clientY + "px"; }
-}, { passive: true });
-$$(".card").forEach((card) => card.addEventListener("pointermove", (e) => {
-const r = card.getBoundingClientRect();
-card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-card.style.setProperty("--my", `${e.clientY - r.top}px`);
-}));
-const tilt = $(".tilt");
-if (tilt && !reduceMotion && matchMedia("(hover: hover)").matches) {
-const area = tilt.parentElement;
-area.addEventListener("pointermove", (e) => {
-const r = area.getBoundingClientRect();
-const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-tilt.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`;
-});
-area.addEventListener("pointerleave", () => { tilt.style.transform = ""; });
-}
-$$(".magnetic").forEach((btn) => {
-btn.addEventListener("pointermove", (e) => {
-const r = btn.getBoundingClientRect();
-btn.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.18}px, ${(e.clientY - r.top - r.height / 2) * 0.3}px)`;
-});
-btn.addEventListener("pointerleave", () => { btn.style.transform = ""; });
-});
 (function invitation() {
 const phone = $("#phone");
-if ("FontFace" in window) {
-new IntersectionObserver(([e], o) => {
-if (!e.isIntersecting) return;
-o.disconnect();
-new FontFace("Great Vibes", 'url("assets/fonts/great-vibes-latin.woff2") format("woff2")', { display: "swap" })
-.load().then((f) => document.fonts.add(f)).catch(() => { /* se queda la cursiva del sistema */ });
-}, { rootMargin: "600px" }).observe(phone);
-}
+if (!phone) return;
+const tabs = $$(".invite__copy [data-theme]");
 const nextDate = (month, day) => {
 const now = new Date();
 let d = new Date(now.getFullYear(), month, day, 18, 0, 0);
@@ -246,7 +107,16 @@ xv: { kicker: "Mis XV años", names: "Valentina", date: nextDate(4, 20), place: 
 bautizo: { kicker: "Mi bautizo", names: "Mateo", date: nextDate(2, 8), place: "Parroquia San José", time: "12:00 p.m.", dress: "Casual elegante" },
 corp: { kicker: "Evento corporativo", names: "Summit 2027", date: nextDate(8, 25), place: "Centro de Convenciones", time: "9:00 a.m.", dress: "Business casual" },
 };
-let target = themes.boda.date;
+const cd = Object.fromEntries($$("[data-cd]", phone).map((b) => [b.dataset.cd, b]));
+const pad = (n) => String(n).padStart(2, "0");
+let target = themes.boda.date, timer = 0;
+const tick = () => {
+let s = Math.max(0, Math.floor((target - new Date()) / 1000));
+cd.d.textContent = pad(Math.floor(s / 86400)); s %= 86400;
+cd.h.textContent = pad(Math.floor(s / 3600)); s %= 3600;
+cd.m.textContent = pad(Math.floor(s / 60));
+cd.s.textContent = pad(s % 60);
+};
 const apply = (key) => {
 const t = themes[key];
 phone.dataset.theme = key;
@@ -256,57 +126,42 @@ $("#invDate").textContent = fmt(t.date);
 $("#invPlace").textContent = t.place;
 $("#invTime").textContent = t.time;
 $("#invDress").textContent = t.dress;
-target = t.date;
 $("#invToast").classList.remove("show");
+target = t.date; tick();
 phone.classList.remove("swap");
 requestAnimationFrame(() => requestAnimationFrame(() => phone.classList.add("swap")));
 };
-$$(".tab").forEach((tab) => tab.addEventListener("click", () => {
-$$(".tab").forEach((t) => { t.classList.remove("is-active"); t.setAttribute("aria-selected", "false"); });
-tab.classList.add("is-active"); tab.setAttribute("aria-selected", "true");
+tabs.forEach((tab) => tab.addEventListener("click", () => {
+if (tab.getAttribute("aria-selected") === "true") return;
+tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
 apply(tab.dataset.theme);
 }));
-const cd = Object.fromEntries($$("[data-cd]").map((b) => [b.dataset.cd, b]));
-const pad = (n) => String(n).padStart(2, "0");
-const tick = () => {
-let s = Math.max(0, Math.floor((target - new Date()) / 1000));
-cd.d.textContent = pad(Math.floor(s / 86400)); s %= 86400;
-cd.h.textContent = pad(Math.floor(s / 3600)); s %= 3600;
-cd.m.textContent = pad(Math.floor(s / 60));
-cd.s.textContent = pad(s % 60);
-};
-setInterval(tick, 1000);
-apply("boda"); tick();
 $("#invBtn").addEventListener("click", () => $("#invToast").classList.add("show"));
-if (!reduceMotion) {
-const petals = $(".inv__petals");
-for (let i = 0; i < 14; i++) {
+$("#invDate").textContent = fmt(target);
+tick();
+let decorated = false;
+new IntersectionObserver(([e]) => {
+if (!e.isIntersecting) { clearInterval(timer); timer = 0; return; }
+if (!timer) { tick(); timer = setInterval(tick, 1000); }
+if (decorated) return;
+decorated = true;
+if ("FontFace" in window) {
+new FontFace("Great Vibes", 'url("assets/fonts/great-vibes-latin.woff2") format("woff2")', { display: "swap" })
+.load().then((font) => document.fonts.add(font)).catch(() => { /* se queda la cursiva del sistema */ });
+}
+if (reduceMotion) return;
+const petals = $(".inv__petals", phone), frag = document.createDocumentFragment();
+for (let i = 0; i < 12; i++) {
 const p = document.createElement("i");
 p.style.left = Math.random() * 100 + "%";
-p.style.animationDuration = 6 + Math.random() * 8 + "s";
+p.style.animationDuration = 7 + Math.random() * 8 + "s";
 p.style.animationDelay = -Math.random() * 12 + "s";
-p.style.transform = `scale(${0.5 + Math.random()})`;
-petals.appendChild(p);
+p.style.scale = String(0.5 + Math.random());
+frag.appendChild(p);
 }
-}
+petals.appendChild(frag);
+}, { rootMargin: "400px 0px" }).observe(phone);
 })();
-$("#contactForm").addEventListener("submit", (e) => {
-e.preventDefault();
-const form = e.target;
-let ok = true;
-["nombre", "mensaje"].forEach((name) => {
-const field = form.elements[name];
-const bad = !field.value.trim();
-field.closest(".field").classList.toggle("has-error", bad);
-if (bad) ok = false;
-});
-const note = $("#formNote");
-if (!ok) { note.textContent = "Por favor completa tu nombre y tu idea 🙏"; return; }
-const text = `¡Hola KODARA Labs! 👋\n\n*Nombre:* ${form.elements.nombre.value.trim()}\n*Servicio:* ${form.elements.servicio.value}\n*Idea:* ${form.elements.mensaje.value.trim()}`;
-window.open(waLink(text), "_blank", "noopener");
-note.textContent = "¡Listo! Abrimos WhatsApp con tu mensaje ✨";
-form.reset();
-});
 ;
 function hideScrollbars(frame) {
 try {
@@ -317,395 +172,220 @@ st.textContent = "html{scrollbar-width:none}html::-webkit-scrollbar,body::-webki
 d.head.appendChild(st);
 } catch (e) { /* otro dominio: no se puede, no pasa nada */ }
 }
-(function showNumber() {
-const n = CONFIG.whatsapp; // 525653491725
-const pretty = `+${n.slice(0, 2)} ${n.slice(2, 4)} ${n.slice(4, 8)} ${n.slice(8)}`;
-$$(".js-wa-num").forEach((el) => (el.textContent = pretty));
-})();
-(function lazyKodi() {
-let done = false;
-const load = () => {
-if (done) return; done = true;
-const s = document.createElement("script");
-s.src = "js/chatbot.js";
-document.body.appendChild(s);
-};
-addEventListener("load", () => ("requestIdleCallback" in window ? requestIdleCallback(load, { timeout: 3000 }) : setTimeout(load, 2000)), { once: true });
-["pointerdown", "keydown", "touchstart"].forEach((ev) => addEventListener(ev, load, { once: true, passive: true }));
-})();
-(function lightbox() {
-const triggers = $$("[data-lightbox]");
-if (!triggers.length) return;
-const box = document.createElement("div");
-box.className = "lightbox";
-box.setAttribute("role", "dialog");
-box.setAttribute("aria-modal", "true");
-box.setAttribute("aria-label", "Vista ampliada");
-box.innerHTML = `<button type="button" class="lightbox__close" aria-label="Cerrar">×</button>
-<figure class="lightbox__fig"><img alt="" /><figcaption></figcaption></figure>`;
-document.body.appendChild(box);
-const img = $("img", box), cap = $("figcaption", box), closeBtn = $(".lightbox__close", box);
-let last = null;
-const open = (t) => {
-last = t;
-img.src = t.dataset.lightbox;
-img.alt = $("img", t)?.alt || "";
-cap.textContent = t.dataset.caption || "";
-box.classList.add("is-open");
-document.documentElement.style.overflow = "hidden";
-closeBtn.focus();
-};
-const close = () => {
-box.classList.remove("is-open");
-document.documentElement.style.overflow = "";
-if (last) last.focus();
-};
-triggers.forEach((t) => t.addEventListener("click", () => open(t)));
-box.addEventListener("click", (e) => { if (e.target === box || e.target === closeBtn) close(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && box.classList.contains("is-open")) close(); });
-})();
-$$(".js-mail-card").forEach((card) => {
-if (!CONFIG.email) { card.remove(); return; }
-card.href = `mailto:${CONFIG.email}`;
-$(".js-mail-text", card).textContent = CONFIG.email;
-});
-(function waFloat() {
-const btn = $(".wa-float");
-if (!btn) return;
-setTimeout(() => { btn.classList.add("is-peek"); setTimeout(() => btn.classList.remove("is-peek"), 3200); }, 4000);
-const contact = $("#contacto");
-if (contact) new IntersectionObserver(([e]) => btn.classList.toggle("is-hidden", e.isIntersecting), { threshold: 0.25 }).observe(contact);
-})();
-(function preloader() {
-const el = $("#preloader");
-if (!el) return;
-const t0 = performance.now();
-const done = () => {
-const wait = Math.max(0, 700 - (performance.now() - t0));
-setTimeout(() => { el.classList.add("is-done"); document.body.classList.add("is-ready"); }, wait);
-};
-if (document.readyState === "complete") done();
-else addEventListener("load", done, { once: true });
-setTimeout(done, 3500); // por si alguna fuente tarda demasiado
-})();
-(function cursor() {
-const c = $(".cursor");
-if (!c || reduceMotion || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-const ring = $(".cursor__ring", c), dot = $(".cursor__dot", c), label = $(".cursor__label", c);
-let x = -100, y = -100, rx = -100, ry = -100;
-addEventListener("pointermove", (e) => { x = e.clientX; y = e.clientY; c.classList.add("is-on"); }, { passive: true });
-document.addEventListener("pointerleave", () => c.classList.remove("is-on"));
-const interactive = "a, button, input, select, textarea, summary, label, .card";
-document.addEventListener("pointerover", (e) => {
-const view = e.target.closest("[data-cursor]");
-c.classList.toggle("is-view", !!view);
-if (view) label.textContent = view.dataset.cursor;
-c.classList.toggle("is-hover", !view && !!e.target.closest(interactive));
-if (e.target.closest(".screen")) c.classList.remove("is-on");
-});
-(function loop() {
-rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
-ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
-label.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
-dot.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-requestAnimationFrame(loop);
-})();
-})();
-(function splitHeadings() {
-if (reduceMotion) return;
-$$(".section__head h2, .invite__copy h2, .contact__copy h2").forEach((el) => {
-let i = 0;
-const walk = (node) => {
-[...node.childNodes].forEach((n) => {
-if (n.nodeType === 3) {
-const frag = document.createDocumentFragment();
-n.textContent.split(/(\s+)/).forEach((part) => {
-if (!part) return;
-if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
-const w = document.createElement("span"); w.className = "w";
-const s = document.createElement("span"); s.textContent = part; s.style.setProperty("--i", i++);
-w.appendChild(s); frag.appendChild(w);
-});
-n.replaceWith(frag);
-} else if (n.nodeType === 1 && n.tagName !== "BR") walk(n);
-});
-};
-el.setAttribute("aria-label", el.textContent.replace(/\s+/g, " ").trim());
-walk(el);
-el.classList.add("split");
-});
-})();
-(function portfolio() {
-const stage = $("#pfStage");
-if (!stage) return;
-const DEMOS = {
-restaurante: {
-url: "demos/restaurante.html", tag: "Landing publicitaria · Restaurante", title: "Brasa & Leña", service: "Página web",
-desc: "Una página que abre el apetito y llena mesas: menú interactivo, galería y reservaciones directas por WhatsApp.",
-feats: ["Menú con filtros animados", "Reservaciones directo a WhatsApp", "Horarios y ubicación siempre a la mano", "Diseño de alto impacto para campañas"],
-},
-pos: {
-url: "demos/punto-de-venta.html", frame: "demos/punto-de-venta.html?demo=1", tag: "Sistema web · Punto de venta", title: "KODARA POS · Café Aurora", service: "Sistema web",
-desc: "Un sistema completo para vender y controlar tu negocio: cobra en segundos y revisa tus números en tiempo real.",
-feats: ["Cobro con cálculo de cambio y ticket", "Inventario con alertas de stock", "Reportes y gráficas de ventas", "Funciona en computadora, tablet y celular"],
-},
-invitacion: {
-url: "demos/invitacion.html", frame: "demos/invitacion.html?abierta=1", tag: "Invitación digital · Boda", title: "Sofía & Alejandro", service: "Invitación digital",
-desc: "Una invitación con verdadero señorío: sobre animado, música, cuenta regresiva y todo lo que tus invitados necesitan.",
-feats: ["Sobre con sello que se abre", "Música y cuenta regresiva en vivo", "Itinerario con mapas y mesa de regalos", "Confirmación de asistencia por WhatsApp"],
-},
-tienda: {
-url: "demos/tienda.html", tag: "Tienda en línea · E-commerce", title: "NOVA Concept Store", service: "Página web",
-desc: "Una tienda elegante que vende sola: búsqueda, carrito, envío gratis progresivo y pedidos por WhatsApp.",
-feats: ["Catálogo con búsqueda y filtros", "Carrito con vista rápida de productos", "Checkout sencillo en pocos pasos", "Pedido directo a tu WhatsApp"],
-},
-};
-const screens = $$(".screen", stage);
-const tabs = $$(".pf-tab");
-const glider = $(".pf-tabs__glider");
-const info = $(".pf__info");
-let current = "restaurante", started = false;
-const fit = (screen, width) => {
-const frame = $("iframe", screen), w = +screen.dataset.w, h = +screen.dataset.h;
-frame.style.width = w + "px"; frame.style.height = h + "px";
-frame.style.transform = `scale(${width / w})`;
-};
-const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target, e.contentRect.width)));
-screens.forEach((s) => {
-ro.observe(s);
-const frame = $("iframe", s);
-frame.addEventListener("load", () => { s.classList.add("is-loaded"); hideScrollbars(frame); });
-});
-const load = () => {
-const d = DEMOS[current], src = d.frame || d.url;
-screens.forEach((s) => {
-const frame = $("iframe", s);
-if (frame.getAttribute("src") === src) return;
-s.classList.remove("is-loaded");
-frame.src = src;
-});
-};
-let tabBox = new Map();
-const moveGlider = () => {
-const active = $(".pf-tab.is-active"), b = active && tabBox.get(active);
-if (!b || !glider) return;
-glider.style.width = b.w + "px";
-glider.style.transform = `translateX(${b.x}px)`;
-};
-if (glider) new ResizeObserver(([e]) => {
-const GAP = 6, PAD = 6, n = tabs.length, tw = (e.contentRect.width - GAP * (n - 1)) / n;
-tabBox = new Map(tabs.map((t, i) => [t, { x: PAD + i * (tw + GAP), w: tw }]));
-moveGlider();
-}).observe($(".pf-tabs"));
-const render = (key, animate = true) => {
-current = key;
-const d = DEMOS[key];
-$("#pfTag").textContent = d.tag;
-$("#pfTitle").textContent = d.title;
-$("#pfDesc").textContent = d.desc;
-$("#pfFeats").innerHTML = d.feats.map((f, i) => `<li style="--i:${i}">${f}</li>`).join("");
-$("#pfOpen").href = d.url;
-$("#pfWant").href = waLink(`¡Hola KODARA Labs! 👋 Vi la demo de ${d.title} y quiero algo así para mi negocio.`);
-if (animate) { info.classList.remove("is-swapping"); requestAnimationFrame(() => requestAnimationFrame(() => info.classList.add("is-swapping"))); }
-if (started) load();
-};
-tabs.forEach((tab) => tab.addEventListener("click", () => {
-tabs.forEach((t) => { t.classList.remove("is-active"); t.setAttribute("aria-selected", "false"); });
-tab.classList.add("is-active"); tab.setAttribute("aria-selected", "true");
-moveGlider();
-render(tab.dataset.demo);
+const fitScreens = new ResizeObserver((entries) => entries.forEach((e) => {
+const screen = e.target, frame = $("iframe", screen), w = +screen.dataset.w;
+frame.style.width = w + "px";
+frame.style.height = screen.dataset.h + "px";
+frame.style.transform = `scale(${e.contentRect.width / w})`;
 }));
-const views = $$(".pf__view");
-const pill = $(".pf__views-pill");
-let viewBox = new Map();
-const movePill = () => {
-const a = $(".pf__view.is-active"), b = a && viewBox.get(a);
-if (!b || !pill) return;
-pill.style.width = b.w + "px";
-pill.style.transform = `translateX(${b.x}px)`;
-};
-const setView = (v) => {
-stage.dataset.view = v;
-views.forEach((b) => { const on = b.dataset.view === v; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
-movePill(); // las pantallas se reajustan solas con su ResizeObserver
-};
-if (pill) {
-const widths = new Map();
-const roViews = new ResizeObserver((entries) => {
-entries.forEach((e) => widths.set(e.target, e.borderBoxSize && e.borderBoxSize[0] ? e.borderBoxSize[0].inlineSize : e.contentRect.width));
-let x = 4;
-viewBox = new Map();
-views.forEach((b) => { const w = widths.get(b) || 0; viewBox.set(b, { x, w }); x += w + 4; });
-movePill();
-});
-views.forEach((b) => roViews.observe(b, { box: "border-box" }));
-}
-views.forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
-if (matchMedia("(max-width: 599px)").matches) setView("mobile");
-new IntersectionObserver(([e], obs) => {
-if (!e.isIntersecting) return;
-started = true; load(); obs.disconnect();
-}, { rootMargin: "400px" }).observe(stage);
-render("restaurante", false);
-$("#pfOpen").dataset.cursor = "Abrir";
-})();
-(function rings() {
-const C = 326.7;
-const obs = new IntersectionObserver((entries) => entries.forEach((e) => {
-if (!e.isIntersecting) return;
-const ring = e.target, v = +ring.dataset.value, num = $(".ring__num", ring);
-$(".ring__fg", ring).style.strokeDashoffset = C * (1 - v / 100);
-const t0 = performance.now(), dur = 1800;
-const step = (t) => {
-const k = Math.min(1, (t - t0) / dur);
-num.textContent = Math.round(v * (1 - Math.pow(1 - k, 3)));
-if (k < 1) requestAnimationFrame(step);
-};
-reduceMotion ? (num.textContent = v) : requestAnimationFrame(step);
-obs.unobserve(ring);
-}), { threshold: 0.5 });
-$$(".ring").forEach((r) => obs.observe(r));
-})();
-(function marquees() {
-const rows = $$("[data-marquee]");
-if (!rows.length) return;
-const slow = reduceMotion ? 0.35 : 1;
-let scrollV = 0, lastY = null;
-addEventListener("scroll", () => {
-const y = scrollY;
-if (lastY === null) lastY = y;
-const d = y - lastY; lastY = y;
-scrollV = Math.max(-80, Math.min(80, scrollV + d * 0.5));
-}, { passive: true });
-const items = rows.map((row) => {
-const track = row.firstElementChild;
-const originals = [...track.children];
-const frag = document.createDocumentFragment();
-for (let i = 0; i < 2; i++) originals.forEach((n) => { const c = n.cloneNode(true); c.setAttribute("aria-hidden", "true"); frag.appendChild(c); });
-track.appendChild(frag);
-const m = { row, track, pos: 0, period: 0, fling: 0, skew: 0, cur: 0, hover: false, drag: null, visible: true,
-dir: +row.dataset.dir || -1, speed: (+row.dataset.speed || 40) * slow, boost: row.hasAttribute("data-scroll-boost") };
-const gap = +row.dataset.gap || 0;
-let trackW = 0, rowW = 0;
-const ro = new ResizeObserver((entries) => {
-entries.forEach((e) => { if (e.target === track) trackW = e.contentRect.width; else rowW = e.contentRect.width; });
-const k = track.children.length / originals.length;
-const period = (trackW + gap) / k;
-if (!period || !rowW) return;
-m.period = period;
-const need = Math.min(12, Math.ceil((rowW * 2 + 200) / period));
-for (let i = k; i < need; i++) {
-originals.forEach((n) => { const c = n.cloneNode(true); c.setAttribute("aria-hidden", "true"); track.appendChild(c); });
-}
-});
-ro.observe(track); ro.observe(row);
-row.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") m.hover = true; });
-row.addEventListener("pointerleave", () => { m.hover = false; });
-row.addEventListener("pointerdown", (e) => {
-if (e.pointerType === "mouse" && e.button !== 0) return;
-m.drag = { x: e.clientX, pos: m.pos, lx: e.clientX, v: 0 };
-row.setPointerCapture(e.pointerId);
-row.classList.add("is-dragging");
-});
-row.addEventListener("pointermove", (e) => {
-if (!m.drag) return;
-m.pos = m.drag.pos + (e.clientX - m.drag.x);
-m.drag.v = e.clientX - m.drag.lx; m.drag.lx = e.clientX;
-});
-const end = () => { if (!m.drag) return; m.fling = m.drag.v; m.drag = null; row.classList.remove("is-dragging"); };
-row.addEventListener("pointerup", end);
-row.addEventListener("pointercancel", end);
-return m;
-});
-const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-const m = items.find((it) => it.row === e.target);
-if (m) m.visible = e.isIntersecting;
-}), { rootMargin: "100px" });
-items.forEach((m) => io.observe(m.row));
-let last = performance.now();
-(function tick(now) {
-const dt = Math.min(0.05, (now - last) / 1000); last = now;
-scrollV *= 0.9;
-items.forEach((m) => {
-if (!m.visible || !m.period) return;
-m.cur += ((m.hover ? 0 : m.speed) - m.cur) * 0.06;
-if (!m.drag) {
-let v = m.cur * m.dir;
-if (m.boost) v += m.dir * Math.abs(scrollV) * 7 * slow;
-m.pos += v * dt + m.fling;
-m.fling *= 0.92;
-}
-const W = m.period;
-m.pos = ((m.pos % W) - W) % W;
-let t = `translate3d(${m.pos.toFixed(2)}px,0,0)`;
-if (m.boost && !reduceMotion) {
-m.skew += (Math.max(-7, Math.min(7, -scrollV * 0.12)) - m.skew) * 0.12;
-t += ` skewX(${m.skew.toFixed(2)}deg)`;
-}
-m.track.style.transform = t;
-});
-requestAnimationFrame(tick);
-})(last);
-})();
-(function tiltCards() {
-if (reduceMotion || !matchMedia("(hover: hover)").matches) return;
-$$(".service, .plan, .bento__item, .ring").forEach((card) => {
-card.addEventListener("pointermove", (e) => {
-const r = card.getBoundingClientRect();
-const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-card.style.transform = `perspective(900px) rotateX(${-y * 6}deg) rotateY(${x * 6}deg) translateY(-4px)`;
-});
-card.addEventListener("pointerleave", () => { card.style.transform = ""; });
-});
-})();
-$$(".pf__actions .btn, .contact .btn--primary").forEach((btn) => {
-if (reduceMotion) return;
-btn.addEventListener("pointermove", (e) => {
-const r = btn.getBoundingClientRect();
-btn.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.15}px, ${(e.clientY - r.top - r.height / 2) * 0.25}px)`;
-});
-btn.addEventListener("pointerleave", () => { btn.style.transform = ""; });
-});
-(function heroParallax() {
-const hero = $(".hero");
-if (!hero || reduceMotion || !matchMedia("(hover: hover)").matches) return;
-const orbs = $$(".orb", hero);
-hero.addEventListener("pointermove", (e) => {
-const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
-orbs.forEach((o, i) => { o.style.translate = `${x * (i ? -60 : 60)}px ${y * (i ? -40 : 40)}px`; });
-});
-})();
-(function lazyScreens() {
-const fit = (screen, width) => {
-const frame = $("iframe", screen), w = +screen.dataset.w, h = +screen.dataset.h;
-if (!w) return; // las pantallas de video llenan su marco sin escalar
-frame.style.width = w + "px"; frame.style.height = h + "px";
-frame.style.transform = `scale(${width / w})`;
-};
-const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target, e.contentRect.width)));
+$$(".screen[data-w]").forEach((s) => fitScreens.observe(s));
+$$(".screen iframe").forEach((frame) => frame.addEventListener("load", () => {
+if (!frame.getAttribute("src")) return;
+frame.closest(".screen").classList.add("is-loaded");
+hideScrollbars(frame);
+}));
+(function lazyFrames() {
 const io = new IntersectionObserver((entries) => entries.forEach((e) => {
 if (!e.isIntersecting) return;
 const frame = $("iframe", e.target);
-if (frame.dataset.src && !frame.getAttribute("src")) frame.src = frame.dataset.src;
+if (!frame.getAttribute("src")) frame.src = frame.dataset.src;
 io.unobserve(e.target);
-}), { rootMargin: "300px" });
-$$(".screen--auto, .screen--video").forEach((s) => {
-const frame = $("iframe", s);
-frame.addEventListener("load", () => { s.classList.add("is-loaded"); hideScrollbars(frame); });
-if (s.classList.contains("screen--auto")) ro.observe(s);
-io.observe(s);
+}), { rootMargin: "300px 0px" });
+$$("iframe[data-src]").forEach((frame) => io.observe(frame.closest(".screen")));
+})();
+const DEMOS = {
+restaurante: {
+url: "demos/restaurante.html", tag: "Página web · Restaurante", title: "Brasa & Leña",
+desc: "Una página que abre el apetito y llena mesas: menú interactivo, galería y reservaciones directas por WhatsApp.",
+feats: ["Menú con filtros por categoría", "Reservaciones directo a WhatsApp", "Horarios y ubicación siempre a la mano"],
+msg: "Vi la demo del restaurante y quiero una página así para mi negocio.",
+},
+tienda: {
+url: "demos/tienda.html", tag: "Tienda en línea", title: "NOVA Concept Store",
+desc: "Una tienda elegante que vende sola: búsqueda, carrito, envío gratis progresivo y pedidos por WhatsApp.",
+feats: ["Catálogo con búsqueda y filtros", "Carrito con vista rápida de productos", "Pedido directo a tu WhatsApp"],
+msg: "Vi la demo de la tienda en línea y quiero una así para mi negocio.",
+},
+pos: {
+url: "demos/punto-de-venta.html", frame: "demos/punto-de-venta.html?demo=1", tag: "Sistema web · Punto de venta", title: "KODARA POS · Café Aurora",
+desc: "Un sistema completo para vender y controlar tu negocio: cobra en segundos y revisa tus números en tiempo real.",
+feats: ["Cobro con cálculo de cambio y ticket", "Inventario con alertas de stock", "Reportes y gráficas de ventas", "Funciona en computadora, tablet y celular"],
+msg: "Vi la demo del punto de venta y quiero un sistema así para mi empresa.",
+},
+};
+(function showcases() {
+const small = matchMedia("(max-width: 599px)").matches;
+$$("[data-showcase]").forEach((root) => {
+const stage = $(".stage", root);
+const laptop = $(".laptop .screen", stage), phone = $(".mphone .screen", stage);
+const tabs = $$("[data-demo]", root), views = $$(".views button", root);
+const fields = (name) => $$(`[data-f="${name}"]`, root);
+let current = root.dataset.showcase, view = "both", near = false;
+const load = () => {
+if (!near) return;
+const d = DEMOS[current], src = d.frame || d.url;
+[[laptop, view !== "mobile"], [phone, view !== "desktop"]].forEach(([screen, visible]) => {
+const frame = $("iframe", screen);
+if (!visible || frame.getAttribute("src") === src) return;
+screen.classList.remove("is-loaded");
+frame.src = src;
+});
+};
+const links = (d) => {
+fields("open").forEach((a) => (a.href = d.url));
+fields("want").forEach((a) => { a.href = waLink(`¡Hola KODARA Labs! ${d.msg}`); newTab(a); });
+};
+const render = (key) => {
+current = key;
+const d = DEMOS[key];
+fields("tag").forEach((el) => (el.textContent = d.tag));
+fields("title").forEach((el) => (el.textContent = d.title));
+fields("desc").forEach((el) => (el.textContent = d.desc));
+fields("feats").forEach((el) => (el.innerHTML = d.feats.map((f) => `<li>${f}</li>`).join("")));
+links(d);
+load();
+};
+const setView = (v) => {
+view = v;
+stage.dataset.view = v;
+views.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
+load();
+};
+tabs.forEach((tab) => tab.addEventListener("click", () => {
+if (tab.getAttribute("aria-selected") === "true") return;
+tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+render(tab.dataset.demo);
+}));
+views.forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+if (small) setView("mobile");
+links(DEMOS[current]); // los textos de la demo inicial ya vienen en el HTML
+new IntersectionObserver(([e], o) => {
+if (!e.isIntersecting) return;
+near = true; load(); o.disconnect();
+}, { rootMargin: "400px 0px" }).observe(stage);
 });
 })();
 (function spots() {
 const frame = $("#spotFrame");
 if (!frame) return;
-const screen = frame.closest(".screen");
-$$(".spot-tab").forEach((tab) => tab.addEventListener("click", () => {
-$$(".spot-tab").forEach((t) => { t.classList.remove("is-active"); t.setAttribute("aria-selected", "false"); });
-tab.classList.add("is-active"); tab.setAttribute("aria-selected", "true");
+const tabs = $$("[data-spot]");
+tabs.forEach((tab) => tab.addEventListener("click", () => {
+if (tab.getAttribute("aria-selected") === "true") return;
+tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
 const url = `videos/index.html?embed=1&spot=${tab.dataset.spot}&format=vertical&autoplay=1`;
 frame.dataset.src = url;
-screen.classList.remove("is-loaded");
+frame.closest(".screen").classList.remove("is-loaded");
 frame.src = url;
 }));
+})();
+(function rings() {
+const C = 326.7; // circunferencia del círculo (r = 52)
+const list = $$(".ring");
+if (!list.length) return;
+if (!reduceMotion) list.forEach((r) => ($(".ring__num", r).textContent = "0"));
+const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+if (!e.isIntersecting) return;
+const ring = e.target, v = +ring.dataset.value, num = $(".ring__num", ring);
+$(".ring__fg", ring).style.strokeDashoffset = C * (1 - v / 100);
+io.unobserve(ring);
+if (reduceMotion) { num.textContent = v; return; }
+const t0 = performance.now(), dur = 1600;
+const step = (t) => {
+const k = Math.max(0, Math.min(1, (t - t0) / dur));
+num.textContent = Math.round(v * (1 - Math.pow(1 - k, 3)));
+if (k < 1) requestAnimationFrame(step);
+};
+requestAnimationFrame(step);
+}), { threshold: 0.5 });
+list.forEach((r) => io.observe(r));
+})();
+(function lightbox() {
+const triggers = $$("[data-lightbox]");
+if (!triggers.length) return;
+let box, img, cap, closeBtn, last;
+const close = () => {
+box.classList.remove("is-open");
+document.documentElement.style.overflow = "";
+if (last) last.focus();
+};
+const build = () => {
+box = document.createElement("div");
+box.className = "lightbox";
+box.setAttribute("role", "dialog");
+box.setAttribute("aria-modal", "true");
+box.setAttribute("aria-label", "Vista ampliada");
+box.innerHTML = '<button type="button" class="lightbox__close" aria-label="Cerrar">×</button><figure class="lightbox__fig"><img alt="" /><figcaption></figcaption></figure>';
+document.body.appendChild(box);
+img = $("img", box); cap = $("figcaption", box); closeBtn = $(".lightbox__close", box);
+box.addEventListener("click", (e) => { if (e.target === box || e.target === closeBtn) close(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && box.classList.contains("is-open")) close(); });
+};
+const open = (t) => {
+if (!box) build();
+last = t;
+img.src = t.dataset.lightbox;
+img.alt = $("img", t)?.alt || "";
+cap.textContent = t.dataset.caption || "";
+document.documentElement.style.overflow = "hidden";
+box.classList.add("is-open"); // la entrada suave la da @starting-style en el CSS
+closeBtn.focus();
+};
+triggers.forEach((t) => t.addEventListener("click", () => open(t)));
+})();
+(function fab() {
+const fab = $("#fab");
+if (!fab) return;
+const btn = $(".fab__btn", fab), tip = $(".fab__tip", fab);
+let chatOpen = false, inContact = false, kodi = 0, pending = null; // kodi: 0 sin cargar · 1 cargando · 2 listo
+const loadKodi = (then) => {
+if (then) pending = then;
+if (kodi === 2) { if (pending) { pending(); pending = null; } return; }
+if (kodi === 1) return;
+kodi = 1;
+const s = document.createElement("script");
+s.src = "js/chatbot.js";
+s.onload = () => { kodi = 2; if (pending) { pending(); pending = null; } };
+s.onerror = () => { kodi = 0; s.remove(); };
+document.body.appendChild(s);
+};
+const setMenu = (open) => {
+fab.classList.toggle("is-open", open);
+btn.setAttribute("aria-expanded", String(open));
+if (open) { tip.classList.remove("is-show"); loadKodi(); }
+};
+const sync = () => {
+fab.classList.toggle("is-chat", chatOpen);
+fab.classList.toggle("is-hidden", inContact && !chatOpen);
+btn.setAttribute("aria-label", chatOpen ? "Cerrar asistente" : "Contactar a KODARA Labs");
+};
+btn.addEventListener("click", () => {
+if (chatOpen && window.Kodi) { window.Kodi.close(); return; }
+setMenu(!fab.classList.contains("is-open"));
+});
+$("[data-kodi]", fab).addEventListener("click", () => {
+setMenu(false);
+loadKodi(() => window.Kodi && window.Kodi.open());
+});
+$$("a", fab).forEach((a) => a.addEventListener("click", () => setMenu(false)));
+document.addEventListener("click", (e) => { if (fab.classList.contains("is-open") && !fab.contains(e.target)) setMenu(false); });
+document.addEventListener("keydown", (e) => {
+if (e.key === "Escape" && fab.classList.contains("is-open")) { setMenu(false); btn.focus(); }
+});
+document.addEventListener("kodi", (e) => { chatOpen = !!e.detail; sync(); });
+const contact = $("#contacto");
+if (contact) new IntersectionObserver(([e]) => {
+inContact = e.isIntersecting;
+if (inContact) setMenu(false);
+sync();
+}, { threshold: 0.2 }).observe(contact);
+const plans = $("#planes");
+if (plans && matchMedia("(hover: hover) and (min-width: 901px)").matches) {
+new IntersectionObserver(([e], o) => {
+if (!e.isIntersecting) return;
+o.disconnect();
+if (fab.classList.contains("is-open") || chatOpen) return;
+tip.classList.add("is-show");
+setTimeout(() => tip.classList.remove("is-show"), 6000);
+}, { threshold: 0.3 }).observe(plans);
+}
 })();

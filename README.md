@@ -2,23 +2,30 @@
 
 Sitio para promocionar los servicios de KODARA Labs: páginas web, sistemas web, invitaciones digitales, software a la medida, videos publicitarios animados y micrositios de eventos.
 
-Está hecho solo con HTML, CSS y JavaScript, sin dependencias ni compilación, así que funciona directo en GitHub Pages.
+Está hecho solo con HTML, CSS y JavaScript, sin librerías externas, así que funciona directo en GitHub Pages. Un pequeño script (`herramientas/construir.sh`) prepara la versión optimizada.
 
 ## Estructura
 
 ```
-index.html                 Página principal
-css/styles.css             Estilos base (colores y fuentes en variables al inicio)
-css/pro.css                Portafolio, calidad, trabajos, videos, cursor y animaciones
-js/main.js                 CONFIG (WhatsApp/correo), animaciones y formulario → WhatsApp
-js/pro.js                  Portafolio en vivo, pantalla de carga, cursor, anillos, etc.
-assets/                    Logotipo, favicon y capturas de trabajos
+index.html                 Página principal: portada, servicios y un capítulo por público
+                           (Negocios · Invitaciones · Empresas), proceso, calidad, planes,
+                           preguntas y contacto
+css/styles.css             Sistema de diseño: tokens (colores, tipografía, radios) y componentes
+css/chatbot.css            Estilos del asistente "Kodi"
+css/fonts.css              Fuentes propias (Inter y Space Grotesk)
+js/main.js                 CONFIG (WhatsApp/correo), menú, apariciones, formulario e invitación
+js/pro.js                  Demos en dispositivos, videos, anillos, visor y botón flotante
+js/chatbot.js              Asistente "Kodi" (se descarga solo cuando alguien lo abre)
+js/app.js                  Generado: main.js + pro.js compactados (no editar)
+herramientas/construir.sh  Incrusta el CSS en index.html y genera js/app.js
+assets/                    Logotipo, favicon, fuentes, imagen para compartir (og-kodara.jpg)
+                           y capturas de trabajos
 demos/                     Demos funcionales (ficticias) que se muestran en el portafolio
   restaurante.html           Landing publicitaria "Brasa & Leña"
   punto-de-venta.html        Sistema POS "Café Aurora"  (?demo=1 llena el ticket)
   invitacion.html            Boda premium "Sofía & Alejandro" (?abierta=1 salta el sobre)
   tienda.html                Tienda en línea "NOVA"
-  demo-badge.js              Etiqueta "Demo por KODARA Labs → Quiero uno así"
+  demo-badge.js              Etiqueta "Demo por KODARA Labs → Quiero uno así" (con data-real dice "Proyecto real")
 trabajos/                  Trabajos reales con nombres y datos cambiados por privacidad
 videos/index.html          Estudio de videos animados (ver y descargar en MP4/WebM)
 redes-sociales/            Imágenes publicitarias (PNG) y plantillas editables (HTML)
@@ -49,7 +56,7 @@ const CONFIG = {
 };
 ```
 
-El formulario de contacto, el botón flotante y los enlaces de WhatsApp usan esos datos.
+El formulario de contacto, el botón flotante y los enlaces de WhatsApp usan esos datos. Cada botón de WhatsApp lleva su propio mensaje en el atributo `data-wa` del HTML, así sabes desde qué parte de la página te escriben.
 
 ## 2. Publícalo en GitHub Pages
 
@@ -73,6 +80,6 @@ Si compras `kodaralabs.com` o `kodara.mx`, agrégalo en **Settings → Pages →
 
 ## Personalización rápida
 
-- **Colores:** cambia las variables `--violet`, `--cyan` y `--magenta` al inicio de `css/styles.css`.
+- **Colores:** cambia los tokens al inicio de `css/styles.css` (`--accent` es el violeta de botones y enlaces; `--grad` solo se usa en el logotipo y la frase destacada de la portada).
 - **Textos:** todo está en `index.html`, organizado por secciones con comentarios.
 - **Demo de invitación:** los nombres, fechas y lugares están en `js/main.js`, en el objeto `themes`.

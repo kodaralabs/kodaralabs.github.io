@@ -3,11 +3,17 @@
   'use strict';
   if (document.querySelector('.kdr-badge')) return;
 
+  // <script src="demo-badge.js" data-real> marca un proyecto real (no una demo)
+  var real = !!(document.currentScript && document.currentScript.hasAttribute('data-real'));
+  var kind = real ? 'Proyecto real' : 'Demo';
+
   var inFrame = false;
   try { inFrame = window.self !== window.top; } catch (e) { inFrame = true; }
 
   var title = (document.title || 'este sitio').split('|')[0].trim();
-  var msg = '¡Hola KODARA Labs! Vi la demo de ' + title + ' y quiero algo así.';
+  var msg = real
+    ? '¡Hola KODARA Labs! Vi su proyecto «' + title + '» y quiero algo así.'
+    : '¡Hola KODARA Labs! Vi la demo de ' + title + ' y quiero algo así.';
   var href = 'https://wa.me/525653491725?text=' + encodeURIComponent(msg);
 
   var css = '' +
@@ -52,9 +58,9 @@
   var el = document.createElement('div');
   el.className = 'kdr-badge kdr-enter' + (inFrame ? ' kdr-badge--sm' : '');
   el.setAttribute('role', 'complementary');
-  el.setAttribute('aria-label', 'Demo por KODARA Labs');
+  el.setAttribute('aria-label', kind + ' por KODARA Labs');
   el.innerHTML = logo +
-    '<span class="kdr-badge__txt">Demo por <b>KODARA Labs</b></span>' +
+    '<span class="kdr-badge__txt">' + kind + ' por <b>KODARA Labs</b></span>' +
     '<a class="kdr-badge__cta" href="' + href + '" target="_blank" rel="noopener">Quiero uno así →</a>' +
     '<button class="kdr-badge__x" type="button" aria-label="Ocultar aviso de demo">×</button>';
 
