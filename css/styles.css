@@ -394,7 +394,10 @@ a.card:hover, .card--hover:hover { border-color: var(--line-strong); background:
 .contact__copy .lead { margin: 16px 0 28px; }
 .ccards { display: grid; gap: 12px; max-width: 460px; }
 .ccard { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: var(--r-lg); background: var(--surface-1); border: 1px solid var(--line); transition: border-color .2s, background-color .2s; }
-a.ccard:hover { border-color: var(--line-strong); background: var(--surface-2); }
+a.ccard:hover, button.ccard:hover { border-color: var(--line-strong); background: var(--surface-2); }
+button.ccard { width: 100%; text-align: left; cursor: pointer; }
+.ccard--kodi { border-color: rgba(124, 92, 255, .35); }
+.ccard__kodi { flex: none; display: block; }
 .ccard--wa .icon-tile { width: 48px; height: 48px; border-radius: var(--r-md); background: var(--wa); border-color: transparent; color: var(--wa-ink); }
 .ccard--wa .icon-tile .i { width: 26px; height: 26px; }
 .ccard__text { flex: 1; min-width: 0; display: grid; gap: 2px; }
@@ -402,7 +405,7 @@ a.ccard:hover { border-color: var(--line-strong); background: var(--surface-2); 
 .ccard__text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 16px var(--font-head); }
 .ccard--wa .ccard__text b { font-size: 20px; letter-spacing: .01em; }
 .ccard__go { color: var(--text-3); transition: transform .15s, color .15s; }
-a.ccard:hover .ccard__go { transform: translateX(3px); color: var(--text-1); }
+a.ccard:hover .ccard__go, button.ccard:hover .ccard__go { transform: translateX(3px); color: var(--text-1); }
 .ccard-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ccard--mini { padding: 14px; gap: 12px; }
 .ccard--mini .ccard__text b { white-space: normal; font-size: 14.5px; }
@@ -428,26 +431,31 @@ a.ccard:hover .ccard__go { transform: translateX(3px); color: var(--text-1); }
 .footer__bottom { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 13px; color: var(--text-3); }
 .footer__bottom a:hover { color: var(--text-1); }
 
-/* ---------- Botón flotante (WhatsApp + asistente) ---------- */
-.fab { position: fixed; right: 20px; bottom: 20px; z-index: 70; transition: opacity .3s, transform .3s; }
-.fab.is-hidden { opacity: 0; transform: translateY(16px); pointer-events: none; }
-.fab__btn { width: 56px; height: 56px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--wa); color: var(--wa-ink); box-shadow: var(--shadow-float); cursor: pointer; transition: background-color .2s; }
-.fab__btn:hover { background: var(--wa-hover); }
-.fab__btn .i { width: 28px; height: 28px; }
-.fab__btn .i-close { display: none; width: 22px; height: 22px; stroke-width: 2.2; }
-.fab.is-open .fab__btn .i-wa, .fab.is-chat .fab__btn .i-wa { display: none; }
-.fab.is-open .fab__btn .i-close, .fab.is-chat .fab__btn .i-close { display: block; }
-.fab__menu { position: absolute; right: 0; bottom: 68px; width: 292px; padding: 8px; border-radius: var(--r-lg); background: var(--surface-3); border: 1px solid var(--line-strong); box-shadow: var(--shadow-pop); opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .2s, transform .2s, visibility .2s; }
-.fab.is-open .fab__menu { opacity: 1; visibility: visible; transform: none; }
-.fab__item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; border: 0; border-radius: var(--r-md); background: none; color: var(--text-1); text-align: left; cursor: pointer; }
-.fab__item:hover { background: rgba(255, 255, 255, .05); }
-.fab__item b { display: block; font-size: 14.5px; }
-.fab__item small { display: block; font-size: 12.5px; color: var(--text-3); }
-.fab__ic { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; }
-.fab__ic--wa { background: var(--wa); color: var(--wa-ink); }
-.fab__ic--bot { background: var(--accent-soft); border: 1px solid rgba(124, 92, 255, .28); color: #CFC4FF; }
-.fab__tip { position: absolute; right: 68px; bottom: 9px; padding: 10px 14px; border-radius: 12px; background: var(--surface-3); border: 1px solid var(--line-strong); box-shadow: var(--shadow-float); font-size: 13.5px; white-space: nowrap; opacity: 0; transform: translateX(6px); pointer-events: none; transition: opacity .3s, transform .3s; }
-.fab__tip.is-show { opacity: 1; transform: none; }
+/* ---------- Botones flotantes (asistente Kodi + WhatsApp) ---------- */
+.fab { position: fixed; right: 20px; bottom: 20px; z-index: 70; display: flex; align-items: center; gap: 10px; transition: opacity .3s, transform .3s, visibility .3s; }
+.fab.is-hidden { opacity: 0; visibility: hidden; transform: translateY(16px); pointer-events: none; }
+.fab__kodi { height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 20px 0 8px; border-radius: 999px; border: 1px solid rgba(124, 92, 255, .6); background: #19133F; color: var(--text-1); text-align: left; box-shadow: var(--shadow-float), 0 0 0 4px rgba(124, 92, 255, .12); cursor: pointer; transition: background-color .2s, border-color .2s; }
+.fab__kodi:hover { background: #231A57; border-color: var(--accent-300); }
+.fab__avatar { position: relative; width: 40px; height: 40px; flex: none; }
+.fab__avatar svg { width: 40px; height: 40px; display: block; }
+.fab__avatar i { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 2.5px #19133F; }
+.fab__label { display: grid; line-height: 1.25; }
+.fab__label b { font-size: 14.5px; white-space: nowrap; }
+.fab__label small { font-size: 12px; color: #C9C0F5; }
+.fab__kodi .i-close { display: none; width: 22px; height: 22px; stroke-width: 2.2; }
+.fab.is-chat .fab__kodi { width: 56px; padding: 0; justify-content: center; }
+.fab.is-chat .fab__avatar, .fab.is-chat .fab__label { display: none; }
+.fab.is-chat .fab__kodi .i-close { display: block; }
+.fab__wa { width: 56px; height: 56px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--wa); color: var(--wa-ink); box-shadow: var(--shadow-float); transition: background-color .2s; }
+.fab__wa:hover { background: var(--wa-hover); }
+.fab__wa .i { width: 28px; height: 28px; }
+
+/* Acceso al asistente debajo de los planes */
+.assist { display: flex; align-items: center; gap: 20px; margin-top: 32px; padding: 20px 24px; border-radius: var(--r-lg); background: var(--accent-soft); border: 1px solid rgba(124, 92, 255, .3); }
+.assist__avatar { flex: none; }
+.assist p { flex: 1; color: var(--text-2); }
+.assist p b { color: var(--text-1); }
+.assist .btn { flex: none; }
 
 /* ---------- Visor de imágenes ---------- */
 .lightbox { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 24px; background: rgba(3, 5, 14, .9); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; cursor: zoom-out; }
@@ -490,6 +498,8 @@ a.ccard:hover .ccard__go { transform: translateX(3px); color: var(--text-1); }
   .timeline { grid-template-columns: 1fr 1fr; row-gap: 40px; }
   .timeline__line { display: none; }
   .plans { grid-template-columns: 1fr; max-width: 480px; margin-inline: auto; }
+  .assist { flex-direction: column; align-items: flex-start; gap: 16px; max-width: 480px; margin-inline: auto; }
+  .assist .btn { width: 100%; }
   .cta-band { flex-direction: column; align-items: flex-start; }
 }
 @media (max-width: 600px) {
@@ -534,7 +544,9 @@ a.ccard:hover .ccard__go { transform: translateX(3px); color: var(--text-1); }
   .footer__brand, .footer__col:last-child { grid-column: 1 / -1; }
   .footer__bottom { flex-direction: column; }
   .fab { right: 16px; bottom: 16px; }
-  .fab__tip { display: none; }
+  .fab__kodi { padding-right: 18px; }
+  .fab__more, .fab__label small { display: none; }
+  .assist { padding: 20px; }
   .phone { width: 280px; height: 580px; }
 }
 @media (max-width: 440px) {

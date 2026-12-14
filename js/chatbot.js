@@ -3,10 +3,14 @@
    - Sin servidor ni API: funciona directo en GitHub Pages.
    - Entiende palabras clave, hace preguntas y arma la
      solicitud del cliente para enviarla por WhatsApp.
-   Usa CONFIG y waLink definidos en main.js
+   - Seguimiento: cada solicitud lleva folio (KDR-…), la forma y
+     el horario preferidos para la reunión y desde qué parte del
+     sitio llegó. El resumen se guarda SOLO en el navegador del
+     visitante, para que pueda retomarlo si regresa.
+   Usa waLink, folio y reduceMotion definidos en main.js
    ========================================================= */
 (function kodi() {
-  /* ---------- Estructura (se abre desde el botón flotante: ver js/pro.js) ---------- */
+  /* ---------- Estructura (se abre con los botones [data-kodi]: ver js/pro.js) ---------- */
   const root = document.createElement("div");
   root.className = "kodi";
   root.innerHTML = `
@@ -33,9 +37,22 @@
   const log = $k(".kodi__log"), chipsBox = $k(".kodi__chips"), form = $k(".kodi__form"), input = $k(".kodi__input");
 
   /* ---------- Estado de la conversación ---------- */
-  let lead = {};          // datos que vamos juntando: servicio, detalles, nombre
+  let lead = {};          // datos que vamos juntando: servicio, detalles, nombre, reunión…
   let awaiting = null;    // qué respuesta escrita esperamos (ej. "nombre")
   let started = false, busy = false;
+  let sent = false;       // ¿ya abrió WhatsApp con esta solicitud?
+  let origin = "Sitio web", opener = null; // desde dónde se abrió el asistente
+
+  /* ---------- Resumen guardado en este navegador (60 días) ---------- */
+  const STORE = "kodara-kodi", MAX_AGE = 60 * 864e5;
+  const loadSaved = () => {
+    try {
+      const d = JSON.parse(localStorage.getItem(STORE));
+      return d && d.lead && d.lead.folio && Date.now() - d.at < MAX_AGE ? d : null;
+    } catch (e) { return null; }
+  };
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ lead, sent, at: Date.now() })); } catch (e) { /* modo privado */ } };
+  const forget = () => { try { localStorage.removeItem(STORE); } catch (e) { /* modo privado */ } };
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -78,10 +95,11 @@
       const el = document.createElement(o.href ? "a" : "button");
       el.className = "kodi__chip" + (o.primary ? " kodi__chip--primary" : "") + (o.wa ? " kodi__chip--wa" : "");
       el.innerHTML = o.label;
-      if (o.href) { el.href = o.href; if (o.external) { el.target = "_blank"; el.rel = "noopener"; } el.addEventListener("click", () => { if (o.close) close(); }); }
+      if (o.href) { el.href = o.href; if (o.external) { el.target = "_blank"; el.rel = "noopener"; } el.addEventListener("click", () => { if (o.onClick) o.onClick(); if (o.close) close(); }); }
       else { el.type = "button"; el.addEventListener("click", () => { addMsg(esc(o.text || o.label.replace(/<[^>]+>/g, "")), "user"); o.go(); }); }
       chipsBox.appendChild(el);
     });
+    scrollDown(); // las opciones achican el chat: que el último mensaje siga a la vista
   }
 
   /* ---------- Flujos ---------- */
@@ -97,9 +115,26 @@
 
   const pick = (key, value, next) => ({ label: value, go: () => { lead[key] = value.replace(/^\S+\s/, (m) => (/\p{Extended_Pictographic}/u.test(m) ? "" : m)); next(); } });
 
+  // Renglones del resumen (los mismos van en el mensaje de WhatsApp)
+  const rows = () => [
+    ["Servicio", lead.servicio], ["Negocio", lead.negocio], ["Quiere", lead.tipo], ["Controlar", lead.detalle],
+    ["Usuarios", lead.usuarios], ["Evento", lead.evento], ["Fecha", lead.fecha], ["Uso", lead.uso],
+    ["Logo", lead.logo], ["Idea", lead.detalleLibre], ["Para cuándo", lead.cuando],
+    ["Reunión", lead.reunion], ["Horario", lead.horario],
+  ].filter(([, v]) => v);
+  const waText = () => `¡Hola KODARA Labs! 👋 Soy ${lead.nombre}.\nFolio: *${lead.folio}*\n\n` +
+    rows().map(([k, v]) => `*${k}:* ${v}`).join("\n") + `\n\n(Enviado desde el asistente del sitio web · ${lead.origen})`;
+  // Botón verde de WhatsApp; al usarlo se recuerda que la solicitud ya se envió
+  const waChip = (label, text, track = true) => ({
+    label: `<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="${WA_PATH}"/></svg> ${label}`,
+    href: waLink(text), external: true, wa: true,
+    onClick: () => { if (track) { sent = true; save(); } },
+  });
+  const nueva = { label: "✨ Nueva solicitud", go: () => { forget(); flow.inicio(); } };
+
   const flow = {
     inicio() {
-      lead = {};
+      lead = {}; sent = false;
       say(["¡Hola! 👋 Soy <b>Kodi</b>, el asistente de <b>KODARA Labs</b>.",
            "Te ayudo a cotizar tu proyecto en menos de un minuto. ¿Qué necesitas?"], MENU());
     },
@@ -182,18 +217,54 @@
       awaiting = "nombre";
       say(["¡Perfecto! Ya casi está 🙌", "¿Cómo te llamas?"], [], "Escribe tu nombre…");
     },
+    // Seguimiento: cómo y cuándo prefiere la reunión sin costo
+    reunion() {
+      say([`Mucho gusto, <b>${esc(lead.nombre)}</b> 🙌`,
+           "Antes de cotizar nos reunimos contigo <b>sin costo</b> para escuchar tu idea. ¿Cómo prefieres?"],
+        ["📹 Videollamada", "📞 Llamada", "💬 Por WhatsApp"].map((v) => pick("reunion", v, flow.horario)));
+    },
+    horario() {
+      say(["¿En qué horario te queda mejor?"],
+        ["🌅 Por la mañana", "🌇 Por la tarde", "🤝 Me adapto"].map((v) => pick("horario", v, flow.resumen)));
+    },
     resumen() {
-      const filas = [
-        ["Servicio", lead.servicio], ["Negocio", lead.negocio], ["Quiere", lead.tipo], ["Controlar", lead.detalle],
-        ["Usuarios", lead.usuarios], ["Evento", lead.evento], ["Fecha", lead.fecha], ["Uso", lead.uso],
-        ["Logo", lead.logo], ["Idea", lead.detalleLibre], ["Para cuándo", lead.cuando],
-      ].filter(([, v]) => v);
-      const html = `<div class="kodi__card"><b>Tu solicitud</b>${filas.map(([k, v]) => `<div><span>${k}</span><em>${esc(v)}</em></div>`).join("")}</div>`;
-      const text = `¡Hola KODARA Labs! 👋 Soy ${lead.nombre}.\n\n` + filas.map(([k, v]) => `*${k}:* ${v}`).join("\n") + "\n\n(Enviado desde el asistente de su sitio web)";
-      say([`Gracias, <b>${esc(lead.nombre)}</b>. Este es el resumen:`, html,
-           "Envíalo por WhatsApp: te respondemos en menos de 24 h para agendar una <b>reunión sin costo</b> y darte tu propuesta. 🚀"], [
-        { label: `<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="${WA_PATH}"/></svg> Enviar por WhatsApp`, href: waLink(text), external: true, wa: true },
+      lead.folio = lead.folio || folio();
+      lead.origen = lead.origen || origin;
+      save();
+      const f = esc(lead.folio);
+      const html = `<div class="kodi__card"><b>Solicitud ${f}</b>${rows().map(([k, v]) => `<div><span>${k}</span><em>${esc(v)}</em></div>`).join("")}<p class="kodi__saved">Se guarda solo en este dispositivo para que puedas retomarla.</p></div>`;
+      say([`Gracias, <b>${esc(lead.nombre)}</b>. Este es tu resumen:`, html,
+           `Envíalo por WhatsApp: te respondemos en menos de 24 h para agendar tu <b>reunión sin costo</b>. Tu folio es <b>${f}</b>. 🚀`], [
+        waChip("Enviar por WhatsApp", waText()),
         { label: "↺ Empezar de nuevo", go: flow.inicio },
+      ]);
+    },
+    // Visitante que regresa con una solicitud guardada en su navegador
+    regreso(saved) {
+      lead = saved.lead; sent = !!saved.sent;
+      const f = esc(lead.folio), que = lead.servicio ? ` (${esc(lead.servicio)})` : "";
+      const hola = `¡Hola de nuevo, <b>${esc(lead.nombre)}</b>! 👋`;
+      if (sent) {
+        say([hola, `Tu solicitud <b>${f}</b>${que} sigue guardada aquí. Si aún no agendamos tu reunión, escríbenos con tu folio y le damos seguimiento.`], [
+          waChip("Dar seguimiento", `¡Hola KODARA Labs! 👋 Soy ${lead.nombre}. Doy seguimiento a mi solicitud con folio *${lead.folio}*${lead.servicio ? ` (${lead.servicio})` : ""}.`),
+          { label: "📋 Ver mi resumen", go: flow.resumen },
+          nueva,
+        ]);
+      } else {
+        say([hola, `Tu solicitud <b>${f}</b>${que} quedó lista, pero aún no la envías. ¿La mandamos por WhatsApp?`], [
+          waChip("Enviar por WhatsApp", waText()),
+          { label: "📋 Ver mi resumen", go: flow.resumen },
+          nueva,
+        ]);
+      }
+    },
+    seguimiento() {
+      const saved = loadSaved();
+      if (saved) return flow.regreso(saved);
+      say(["No encuentro una solicitud guardada en este dispositivo 🤔.",
+           "Si ya nos escribiste, mándanos tu folio por WhatsApp y te decimos en qué va."], [
+        waChip("Escribir por WhatsApp", "¡Hola KODARA Labs! 👋 Quiero dar seguimiento a mi solicitud. Mi folio es: ", false),
+        nueva,
       ]);
     },
     precios() {
@@ -232,6 +303,7 @@
   /* ---------- Texto libre: entiende palabras clave ---------- */
   // El orden importa: primero lo más específico, al final saludos y agradecimientos
   const INTENTS = [
+    [/(seguimiento|folio|mi solicitud|\bkdr-)/, () => flow.seguimiento()],
     [/(invitaci|boda|\bxv\b|quince|bautiz|cumple|evento|fiesta)/, () => flow.invitacion()],
     [/(video|reel|tiktok|anuncio|animaci|\bclip)/, () => flow.video()],
     [/(sistema|inventario|punto de venta|\bpos\b|\bcrm\b|agenda|citas|administra|factur|cfdi|\bsat\b)/, () => flow.sistema()],
@@ -252,8 +324,8 @@
     input.value = "";
     if (awaiting === "nombre") {
       awaiting = null;
-      lead.nombre = text.split(/\s+/).slice(0, 4).join(" ").replace(/^(me llamo|soy|mi nombre es)\s+/i, "");
-      return flow.resumen();
+      lead.nombre = text.replace(/^(me llamo|soy|mi nombre es)\s+/i, "").split(/\s+/).slice(0, 4).join(" ");
+      return flow.reunion();
     }
     if (awaiting === "detalleLibre") { awaiting = null; lead.detalleLibre = text; return flow.tiempo(); }
     const n = norm(text);
@@ -264,21 +336,28 @@
   /* ---------- Abrir / cerrar ---------- */
   // Avisa al botón flotante (js/pro.js) para que muestre el ícono correcto
   const notify = (isOpen) => document.dispatchEvent(new CustomEvent("kodi", { detail: isOpen }));
-  function open() {
+  // opts.from: sección desde donde se abrió · opts.opener: botón al que regresa el foco
+  function open(opts = {}) {
+    if (opts.from) origin = opts.from;
+    opener = opts.opener || null;
     root.classList.add("is-open");
-    if (!started) { started = true; flow.inicio(); }
+    if (!started) {
+      started = true;
+      const saved = loadSaved();
+      saved ? flow.regreso(saved) : flow.inicio();
+    }
     notify(true);
     setTimeout(() => input.focus({ preventScroll: true }), 300);
   }
   function close() {
     root.classList.remove("is-open");
     notify(false);
-    const fabBtn = document.querySelector(".fab__btn");
-    if (fabBtn) fabBtn.focus({ preventScroll: true });
+    const back = opener && opener.isConnected && opener.getClientRects().length ? opener : document.querySelector(".fab__kodi");
+    if (back) back.focus({ preventScroll: true });
   }
 
   $k(".kodi__close").addEventListener("click", close);
-  $k(".kodi__restart").addEventListener("click", () => { log.innerHTML = ""; awaiting = null; flow.inicio(); });
+  $k(".kodi__restart").addEventListener("click", () => { if (busy) return; log.innerHTML = ""; awaiting = null; flow.inicio(); });
   form.addEventListener("submit", (e) => { e.preventDefault(); handleText(input.value); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && root.classList.contains("is-open")) close(); });
 

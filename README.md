@@ -14,8 +14,8 @@ css/styles.css             Sistema de diseño: tokens (colores, tipografía, rad
 css/chatbot.css            Estilos del asistente "Kodi"
 css/fonts.css              Fuentes propias (Inter y Space Grotesk)
 js/main.js                 CONFIG (WhatsApp/correo), menú, apariciones, formulario e invitación
-js/pro.js                  Demos en dispositivos, videos, anillos, visor y botón flotante
-js/chatbot.js              Asistente "Kodi" (se descarga solo cuando alguien lo abre)
+js/pro.js                  Demos en dispositivos, videos, anillos, visor y botones de Kodi
+js/chatbot.js              Asistente "Kodi" (se descarga hasta que alguien se acerca a sus botones)
 js/app.js                  Generado: main.js + pro.js compactados (no editar)
 herramientas/construir.sh  Incrusta el CSS en index.html y genera js/app.js
 assets/                    Logotipo, favicon, fuentes, imagen para compartir (og-kodara.jpg)
@@ -56,7 +56,34 @@ const CONFIG = {
 };
 ```
 
-El formulario de contacto, el botón flotante y los enlaces de WhatsApp usan esos datos. Cada botón de WhatsApp lleva su propio mensaje en el atributo `data-wa` del HTML, así sabes desde qué parte de la página te escriben.
+El formulario de contacto, los botones flotantes y los enlaces de WhatsApp usan esos datos. Cada botón de WhatsApp lleva su propio mensaje en el atributo `data-wa` del HTML, así sabes desde qué parte de la página te escriben.
+
+## Cotizaciones y seguimiento con Kodi
+
+Kodi, el asistente, se abre con el botón violeta "Cotiza en 1 minuto" (abajo a la derecha), con el botón "Cotizar con Kodi" debajo de los planes y con la tarjeta "Asistente Kodi" en Contacto. Cualquier botón con el atributo `data-kodi="Nombre de la sección"` también lo abre.
+
+Cada solicitud te llega por WhatsApp ya ordenada:
+
+```
+¡Hola KODARA Labs! 👋 Soy Ana.
+Folio: *KDR-1412-7QM*
+
+*Servicio:* Página web
+*Negocio:* Restaurante
+*Quiere:* Menú digital y pedidos por WhatsApp
+*Para cuándo:* Este mes
+*Reunión:* Videollamada
+*Horario:* Por la tarde
+
+(Enviado desde el asistente del sitio web · Planes)
+```
+
+- **Folio** (`KDR-díames-código`): también lo lleva el formulario de contacto. Úsalo como referencia en tus notas, propuestas y facturas.
+- **Reunión y horario:** cómo prefiere el cliente la reunión sin costo, para que le propongas una fecha de inmediato.
+- **Origen:** de qué botón llegó (Botón flotante, Planes o Contacto).
+- **Si el cliente regresa:** Kodi recuerda su solicitud (solo en el navegador del cliente, 60 días) y le ofrece enviarla o darle seguimiento con su folio.
+
+Sugerencia: en **WhatsApp Business** crea etiquetas como *Nuevo*, *Reunión agendada*, *Propuesta enviada* y *Cerrado* y ve moviendo cada chat; con el folio encuentras cualquier solicitud en la búsqueda.
 
 ## 2. Publícalo en GitHub Pages
 

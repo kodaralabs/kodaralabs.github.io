@@ -193,14 +193,14 @@ const DEMOS = {
   triggers.forEach((t) => t.addEventListener("click", () => open(t)));
 })();
 
-/* ---------- Botón flotante: WhatsApp + asistente ---------- */
-(function fab() {
+/* ---------- Asistente Kodi: botón flotante y accesos [data-kodi] ---------- */
+(function kodiLauncher() {
   const fab = $("#fab");
-  if (!fab) return;
-  const btn = $(".fab__btn", fab), tip = $(".fab__tip", fab);
+  const launcher = $(".fab__kodi");
   let chatOpen = false, inContact = false, kodi = 0, pending = null; // kodi: 0 sin cargar · 1 cargando · 2 listo
 
-  // El asistente (js/chatbot.js) se descarga solo cuando alguien abre este menú
+  // El asistente (js/chatbot.js) no pesa en la carga inicial: se descarga
+  // cuando alguien acerca el cursor, enfoca o toca un botón de Kodi.
   const loadKodi = (then) => {
     if (then) pending = then;
     if (kodi === 2) { if (pending) { pending(); pending = null; } return; }
@@ -209,52 +209,30 @@ const DEMOS = {
     const s = document.createElement("script");
     s.src = "js/chatbot.js";
     s.onload = () => { kodi = 2; if (pending) { pending(); pending = null; } };
-    s.onerror = () => { kodi = 0; s.remove(); };
+    s.onerror = () => { kodi = 0; pending = null; s.remove(); };
     document.body.appendChild(s);
   };
-  const setMenu = (open) => {
-    fab.classList.toggle("is-open", open);
-    btn.setAttribute("aria-expanded", String(open));
-    if (open) { tip.classList.remove("is-show"); loadKodi(); }
-  };
+
+  // data-kodi="Planes" indica desde dónde se abrió (llega en el mensaje de WhatsApp)
+  $$("[data-kodi]").forEach((b) => {
+    ["pointerenter", "focus", "touchstart"].forEach((ev) => b.addEventListener(ev, () => loadKodi(), { once: true, passive: true }));
+    b.addEventListener("click", () => {
+      if (b === launcher && chatOpen && window.Kodi) { window.Kodi.close(); return; }
+      loadKodi(() => window.Kodi && window.Kodi.open({ from: b.dataset.kodi, opener: b }));
+    });
+  });
+
+  if (!fab || !launcher) return;
   const sync = () => {
     fab.classList.toggle("is-chat", chatOpen);
     fab.classList.toggle("is-hidden", inContact && !chatOpen);
-    btn.setAttribute("aria-label", chatOpen ? "Cerrar asistente" : "Contactar a KODARA Labs");
+    launcher.setAttribute("aria-expanded", String(chatOpen));
+    if (chatOpen) launcher.setAttribute("aria-label", "Cerrar asistente");
+    else launcher.removeAttribute("aria-label");
   };
-
-  btn.addEventListener("click", () => {
-    if (chatOpen && window.Kodi) { window.Kodi.close(); return; }
-    setMenu(!fab.classList.contains("is-open"));
-  });
-  $("[data-kodi]", fab).addEventListener("click", () => {
-    setMenu(false);
-    loadKodi(() => window.Kodi && window.Kodi.open());
-  });
-  $$("a", fab).forEach((a) => a.addEventListener("click", () => setMenu(false)));
-  document.addEventListener("click", (e) => { if (fab.classList.contains("is-open") && !fab.contains(e.target)) setMenu(false); });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && fab.classList.contains("is-open")) { setMenu(false); btn.focus(); }
-  });
   document.addEventListener("kodi", (e) => { chatOpen = !!e.detail; sync(); });
 
-  // En la sección de contacto se oculta: ahí ya están WhatsApp y el formulario
+  // En la sección de contacto se ocultan: ahí ya están WhatsApp, Kodi y el formulario
   const contact = $("#contacto");
-  if (contact) new IntersectionObserver(([e]) => {
-    inContact = e.isIntersecting;
-    if (inContact) setMenu(false);
-    sync();
-  }, { threshold: 0.2 }).observe(contact);
-
-  // Sugerencia discreta, una sola vez y solo en escritorio
-  const plans = $("#planes");
-  if (plans && matchMedia("(hover: hover) and (min-width: 901px)").matches) {
-    new IntersectionObserver(([e], o) => {
-      if (!e.isIntersecting) return;
-      o.disconnect();
-      if (fab.classList.contains("is-open") || chatOpen) return;
-      tip.classList.add("is-show");
-      setTimeout(() => tip.classList.remove("is-show"), 6000);
-    }, { threshold: 0.3 }).observe(plans);
-  }
+  if (contact) new IntersectionObserver(([e]) => { inContact = e.isIntersecting; sync(); }, { threshold: 0.2 }).observe(contact);
 })();

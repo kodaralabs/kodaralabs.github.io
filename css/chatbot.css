@@ -1,5 +1,5 @@
 /* =========================================================
-   KODARA Labs · Asistente "Kodi" (se abre desde el botón flotante)
+   KODARA Labs · Asistente "Kodi" (se abre con los botones [data-kodi])
    ========================================================= */
 .kodi { position: fixed; right: 20px; bottom: 88px; z-index: 80; font-family: var(--font-body); }
 .kodi__panel { width: 380px; height: min(600px, calc(100vh - 140px)); display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; background: var(--surface-1); border: 1px solid var(--line-strong); box-shadow: var(--shadow-pop); opacity: 0; visibility: hidden; transform: translateY(12px); transform-origin: bottom right; pointer-events: none; transition: opacity .25s, transform .35s var(--ease), visibility .25s; }
@@ -31,8 +31,9 @@
 .kodi__card { display: grid; gap: 6px; min-width: 220px; }
 .kodi__card > b { font: 600 12px var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-300); margin-bottom: 2px; }
 .kodi__card div { display: flex; justify-content: space-between; gap: 12px; padding-top: 6px; border-top: 1px dashed var(--line-strong); font-size: 13.5px; }
-.kodi__card span { color: var(--text-3); }
+.kodi__card span { flex: none; white-space: nowrap; color: var(--text-3); }
 .kodi__card em { font-style: normal; font-weight: 600; text-align: right; }
+.kodi__saved { margin-top: 4px; font-size: 12px; color: var(--text-3); }
 
 .kodi__chips { display: flex; flex-wrap: wrap; gap: 7px; max-height: 156px; padding: 6px 14px 10px; overflow-y: auto; }
 .kodi__chips:empty { display: none; }

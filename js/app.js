@@ -10,6 +10,11 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const waLink = (text) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text || CONFIG.mensajeWhatsApp)}`;
 const newTab = (a) => { a.target = "_blank"; a.rel = "noopener"; };
+const folio = () => {
+const d = new Date(), p = (n) => String(n).padStart(2, "0"), abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const r = crypto.getRandomValues(new Uint8Array(3));
+return `KDR-${p(d.getDate())}${p(d.getMonth() + 1)}-${[...r].map((x) => abc[x % abc.length]).join("")}`;
+};
 (function contact() {
 $$("[data-wa]").forEach((a) => { a.href = waLink(a.dataset.wa); newTab(a); });
 const n = CONFIG.whatsapp;
@@ -84,9 +89,10 @@ field.setAttribute("aria-invalid", String(bad));
 if (bad && !first) first = field;
 });
 if (first) { note.textContent = "Escribe tu nombre y cuéntanos tu idea para continuar."; first.focus(); return; }
-const text = `¡Hola KODARA Labs! 👋\n\n*Nombre:* ${f.nombre.value.trim()}\n*Servicio:* ${f.servicio.value}\n*Idea:* ${f.mensaje.value.trim()}`;
+const id = folio();
+const text = `¡Hola KODARA Labs! 👋\nFolio: *${id}*\n\n*Nombre:* ${f.nombre.value.trim()}\n*Servicio:* ${f.servicio.value}\n*Idea:* ${f.mensaje.value.trim()}`;
 window.open(waLink(text), "_blank", "noopener");
-note.textContent = "¡Listo! Abrimos WhatsApp con tu mensaje.";
+note.textContent = `¡Listo! Abrimos WhatsApp con tu mensaje. Tu folio es ${id}.`;
 form.reset();
 });
 })();
@@ -332,10 +338,9 @@ closeBtn.focus();
 };
 triggers.forEach((t) => t.addEventListener("click", () => open(t)));
 })();
-(function fab() {
+(function kodiLauncher() {
 const fab = $("#fab");
-if (!fab) return;
-const btn = $(".fab__btn", fab), tip = $(".fab__tip", fab);
+const launcher = $(".fab__kodi");
 let chatOpen = false, inContact = false, kodi = 0, pending = null; // kodi: 0 sin cargar · 1 cargando · 2 listo
 const loadKodi = (then) => {
 if (then) pending = then;
@@ -345,47 +350,25 @@ kodi = 1;
 const s = document.createElement("script");
 s.src = "js/chatbot.js";
 s.onload = () => { kodi = 2; if (pending) { pending(); pending = null; } };
-s.onerror = () => { kodi = 0; s.remove(); };
+s.onerror = () => { kodi = 0; pending = null; s.remove(); };
 document.body.appendChild(s);
 };
-const setMenu = (open) => {
-fab.classList.toggle("is-open", open);
-btn.setAttribute("aria-expanded", String(open));
-if (open) { tip.classList.remove("is-show"); loadKodi(); }
-};
+$$("[data-kodi]").forEach((b) => {
+["pointerenter", "focus", "touchstart"].forEach((ev) => b.addEventListener(ev, () => loadKodi(), { once: true, passive: true }));
+b.addEventListener("click", () => {
+if (b === launcher && chatOpen && window.Kodi) { window.Kodi.close(); return; }
+loadKodi(() => window.Kodi && window.Kodi.open({ from: b.dataset.kodi, opener: b }));
+});
+});
+if (!fab || !launcher) return;
 const sync = () => {
 fab.classList.toggle("is-chat", chatOpen);
 fab.classList.toggle("is-hidden", inContact && !chatOpen);
-btn.setAttribute("aria-label", chatOpen ? "Cerrar asistente" : "Contactar a KODARA Labs");
+launcher.setAttribute("aria-expanded", String(chatOpen));
+if (chatOpen) launcher.setAttribute("aria-label", "Cerrar asistente");
+else launcher.removeAttribute("aria-label");
 };
-btn.addEventListener("click", () => {
-if (chatOpen && window.Kodi) { window.Kodi.close(); return; }
-setMenu(!fab.classList.contains("is-open"));
-});
-$("[data-kodi]", fab).addEventListener("click", () => {
-setMenu(false);
-loadKodi(() => window.Kodi && window.Kodi.open());
-});
-$$("a", fab).forEach((a) => a.addEventListener("click", () => setMenu(false)));
-document.addEventListener("click", (e) => { if (fab.classList.contains("is-open") && !fab.contains(e.target)) setMenu(false); });
-document.addEventListener("keydown", (e) => {
-if (e.key === "Escape" && fab.classList.contains("is-open")) { setMenu(false); btn.focus(); }
-});
 document.addEventListener("kodi", (e) => { chatOpen = !!e.detail; sync(); });
 const contact = $("#contacto");
-if (contact) new IntersectionObserver(([e]) => {
-inContact = e.isIntersecting;
-if (inContact) setMenu(false);
-sync();
-}, { threshold: 0.2 }).observe(contact);
-const plans = $("#planes");
-if (plans && matchMedia("(hover: hover) and (min-width: 901px)").matches) {
-new IntersectionObserver(([e], o) => {
-if (!e.isIntersecting) return;
-o.disconnect();
-if (fab.classList.contains("is-open") || chatOpen) return;
-tip.classList.add("is-show");
-setTimeout(() => tip.classList.remove("is-show"), 6000);
-}, { threshold: 0.3 }).observe(plans);
-}
+if (contact) new IntersectionObserver(([e]) => { inContact = e.isIntersecting; sync(); }, { threshold: 0.2 }).observe(contact);
 })();

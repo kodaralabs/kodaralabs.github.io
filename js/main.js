@@ -19,6 +19,12 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const waLink = (text) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text || CONFIG.mensajeWhatsApp)}`;
 const newTab = (a) => { a.target = "_blank"; a.rel = "noopener"; };
+// Folio corto para dar seguimiento a cada solicitud: KDR-díames-3 letras (ej. KDR-1412-7QM)
+const folio = () => {
+  const d = new Date(), p = (n) => String(n).padStart(2, "0"), abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const r = crypto.getRandomValues(new Uint8Array(3));
+  return `KDR-${p(d.getDate())}${p(d.getMonth() + 1)}-${[...r].map((x) => abc[x % abc.length]).join("")}`;
+};
 
 /* ---------- Contacto: WhatsApp con mensaje listo, número, correo y año ---------- */
 (function contact() {
@@ -109,9 +115,10 @@ const newTab = (a) => { a.target = "_blank"; a.rel = "noopener"; };
       if (bad && !first) first = field;
     });
     if (first) { note.textContent = "Escribe tu nombre y cuéntanos tu idea para continuar."; first.focus(); return; }
-    const text = `¡Hola KODARA Labs! 👋\n\n*Nombre:* ${f.nombre.value.trim()}\n*Servicio:* ${f.servicio.value}\n*Idea:* ${f.mensaje.value.trim()}`;
+    const id = folio();
+    const text = `¡Hola KODARA Labs! 👋\nFolio: *${id}*\n\n*Nombre:* ${f.nombre.value.trim()}\n*Servicio:* ${f.servicio.value}\n*Idea:* ${f.mensaje.value.trim()}`;
     window.open(waLink(text), "_blank", "noopener");
-    note.textContent = "¡Listo! Abrimos WhatsApp con tu mensaje.";
+    note.textContent = `¡Listo! Abrimos WhatsApp con tu mensaje. Tu folio es ${id}.`;
     form.reset();
   });
 })();
