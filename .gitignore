@@ -9,3 +9,6 @@ _preview.html
 
 # Videos exportados (pesados; se publican en redes, no en la web)
 redes-sociales/videos/*.mp4
+
+# Estrategia de prospección (privada, no se publica)
+redes-sociales/grupos-facebook.md

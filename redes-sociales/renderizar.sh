@@ -25,6 +25,7 @@ story-02-invitaciones:1080:1920
 story-03-cta:1080:1920
 logo-1080:1080:1080
 portada-facebook-1640x624:1640:624
+portada-linkedin-1128x191:1128:191
 "
 for it in $ITEMS; do
   name="${it%%:*}"; rest="${it#*:}"; w="${rest%%:*}"; h="${rest#*:}"

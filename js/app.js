@@ -4,6 +4,12 @@ const CONFIG = {
 whatsapp: "525653491725",
 email: "",
 mensajeWhatsApp: "¡Hola KODARA Labs! Me gustaría cotizar un proyecto.",
+redes: {
+facebook: "https://www.facebook.com/profile.php?id=61597236256311",
+instagram: "",
+linkedin: "",
+tiktok: "",
+},
 };
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -26,6 +32,12 @@ a.href = `mailto:${CONFIG.email}`;
 const text = $(".js-mail-text", a);
 if (text) text.textContent = CONFIG.email;
 });
+$$("[data-social]").forEach((a) => {
+const url = CONFIG.redes[a.dataset.social];
+if (!url) { a.parentElement.remove(); return; }
+a.href = url; newTab(a);
+});
+$$(".social").forEach((ul) => { if (!ul.children.length) (ul.closest(".follow") || ul).remove(); });
 $("#year").textContent = new Date().getFullYear();
 })();
 (function navigation() {

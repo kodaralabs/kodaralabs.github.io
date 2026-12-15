@@ -12,6 +12,13 @@ const CONFIG = {
   // Ej. "hola@tudominio.com" (vacío = se ocultan los enlaces de correo)
   email: "",
   mensajeWhatsApp: "¡Hola KODARA Labs! Me gustaría cotizar un proyecto.",
+  // Redes sociales: pega el enlace de cada perfil; las que estén vacías no se muestran
+  redes: {
+    facebook: "https://www.facebook.com/profile.php?id=61597236256311",
+    instagram: "",
+    linkedin: "",
+    tiktok: "",
+  },
 };
 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -39,6 +46,12 @@ const folio = () => {
     const text = $(".js-mail-text", a);
     if (text) text.textContent = CONFIG.email;
   });
+  $$("[data-social]").forEach((a) => {
+    const url = CONFIG.redes[a.dataset.social];
+    if (!url) { a.parentElement.remove(); return; }
+    a.href = url; newTab(a);
+  });
+  $$(".social").forEach((ul) => { if (!ul.children.length) (ul.closest(".follow") || ul).remove(); });
   $("#year").textContent = new Date().getFullYear();
 })();
 

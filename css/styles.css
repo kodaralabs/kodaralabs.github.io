@@ -423,6 +423,13 @@ a.ccard:hover .ccard__go, button.ccard:hover .ccard__go { transform: translateX(
 .footer { padding: 64px 0 32px; background: var(--bg-2); border-top: 1px solid var(--line); }
 .footer__grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.2fr; gap: 40px; }
 .footer__brand p { max-width: 320px; margin-top: 16px; font-size: 14px; color: var(--text-2); }
+.social { display: flex; gap: 10px; margin-top: 20px; }
+.social a { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-strong); color: var(--text-2); transition: color .15s, border-color .15s, background-color .15s; }
+.social a:hover { color: var(--text-1); border-color: var(--accent-300); background: var(--accent-soft); }
+.social .i { width: 18px; height: 18px; }
+.follow { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
+.follow p { font-size: 14px; color: var(--text-2); }
+.follow .social { margin-top: 0; }
 .footer__col { display: grid; align-content: start; gap: 10px; font-size: 14px; }
 .footer__col .label { margin-bottom: 6px; }
 .footer__col a, .footer__col span { color: var(--text-2); transition: color .15s; }
